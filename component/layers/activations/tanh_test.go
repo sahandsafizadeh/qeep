@@ -40,8 +40,6 @@ func TestTanh(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
-		// ============================== side effects ==============================
-
 		// ============================== validations ==============================
 
 		t.Run("NewTanh() | Forward() | returns error: expected exactly one input tensor: got (0)", func(t *testing.T) {

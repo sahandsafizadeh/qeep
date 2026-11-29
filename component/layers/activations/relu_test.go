@@ -47,8 +47,6 @@ func TestRelu(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
-		// ============================== side effects ==============================
-
 		// ============================== validations ==============================
 
 		t.Run("NewRelu() | Forward() | returns error: expected exactly one input tensor: got (0)", func(t *testing.T) {

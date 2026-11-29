@@ -149,8 +149,6 @@ func TestSigmoid(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
-		// ============================== side effects ==============================
-
 		// ============================== validations ==============================
 
 		t.Run("NewSigmoid() | Forward() | returns error: expected exactly one input tensor: got (0)", func(t *testing.T) {

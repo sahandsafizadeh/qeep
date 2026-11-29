@@ -12,11 +12,14 @@ type XavierUniform struct {
 	fanOut int
 }
 
+// XavierUniformConfig configures the XavierUniform initializer:
+// values are drawn uniformly from [-r, r), where r = sqrt(6 / (FanIn + FanOut)).
 type XavierUniformConfig struct {
 	FanIn  int
 	FanOut int
 }
 
+// NewXavierUniform returns a XavierUniform initializer.
 func NewXavierUniform(conf *XavierUniformConfig) (c *XavierUniform, err error) {
 	conf, err = toValidXavierUniformConfig(conf)
 	if err != nil {

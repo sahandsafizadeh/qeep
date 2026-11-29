@@ -12,11 +12,14 @@ type XavierNormal struct {
 	fanOut int
 }
 
+// XavierNormalConfig configures the XavierNormal initializer:
+// values are drawn from a normal distribution with mean 0 and standard deviation sqrt(2 / (FanIn + FanOut)).
 type XavierNormalConfig struct {
 	FanIn  int
 	FanOut int
 }
 
+// NewXavierNormal returns a XavierNormal initializer.
 func NewXavierNormal(conf *XavierNormalConfig) (c *XavierNormal, err error) {
 	conf, err = toValidXavierNormalConfig(conf)
 	if err != nil {

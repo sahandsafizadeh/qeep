@@ -11,6 +11,8 @@ type Uniform struct {
 	upper float64
 }
 
+// UniformConfig configures the Uniform initializer:
+// values are drawn uniformly from [Lower, Upper).
 type UniformConfig struct {
 	Lower float64
 	Upper float64
@@ -19,6 +21,7 @@ type UniformConfig struct {
 const UniformDefaultLower = -0.05
 const UniformDefaultUpper = 0.05
 
+// NewUniform returns a Uniform initializer. A nil conf selects the defaults.
 func NewUniform(conf *UniformConfig) (c *Uniform, err error) {
 	conf, err = toValidUniformConfig(conf)
 	if err != nil {

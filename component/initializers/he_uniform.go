@@ -11,10 +11,13 @@ type HeUniform struct {
 	fanIn int
 }
 
+// HeUniformConfig configures the HeUniform initializer:
+// values are drawn uniformly from [-r, r), where r = sqrt(6 / FanIn).
 type HeUniformConfig struct {
 	FanIn int
 }
 
+// NewHeUniform returns a HeUniform initializer.
 func NewHeUniform(conf *HeUniformConfig) (c *HeUniform, err error) {
 	conf, err = toValidHeUniformConfig(conf)
 	if err != nil {

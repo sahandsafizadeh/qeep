@@ -10,12 +10,14 @@ type Full struct {
 	value float64
 }
 
+// FullConfig configures the Full initializer: every element is set to Value.
 type FullConfig struct {
 	Value float64
 }
 
 const FullDefaultValue = 0.
 
+// NewFull returns a Full initializer. A nil conf selects the defaults.
 func NewFull(conf *FullConfig) *Full {
 	conf = toValidFullConfig(conf)
 

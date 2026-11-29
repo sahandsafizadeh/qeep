@@ -9,6 +9,8 @@ import (
 type Relu struct {
 }
 
+// NewRelu returns a Relu activation:
+// every element x is mapped to max(0, x).
 func NewRelu() *Relu {
 	return &Relu{}
 }

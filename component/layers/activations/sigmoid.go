@@ -9,6 +9,8 @@ import (
 type Sigmoid struct {
 }
 
+// NewSigmoid returns a Sigmoid activation:
+// every element x is mapped to 1 / (1 + exp(-x)).
 func NewSigmoid() *Sigmoid {
 	return &Sigmoid{}
 }

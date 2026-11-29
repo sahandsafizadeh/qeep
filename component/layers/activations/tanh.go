@@ -9,6 +9,8 @@ import (
 type Tanh struct {
 }
 
+// NewTanh returns a Tanh activation:
+// every element x is mapped to tanh(x).
 func NewTanh() *Tanh {
 	return &Tanh{}
 }

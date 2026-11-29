@@ -10,12 +10,15 @@ type LeakyRelu struct {
 	m float64
 }
 
+// LeakyReluConfig configures the LeakyRelu activation:
+// every element x is mapped to x if x >= 0, and to M * x otherwise.
 type LeakyReluConfig struct {
 	M float64
 }
 
 const LeakyReluDefaultM = 0.01
 
+// NewLeakyRelu returns a LeakyRelu activation. A nil conf selects the defaults.
 func NewLeakyRelu(conf *LeakyReluConfig) *LeakyRelu {
 	conf = toValidLeakyReluConfig(conf)
 

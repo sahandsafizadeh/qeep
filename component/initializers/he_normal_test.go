@@ -11,7 +11,7 @@ import (
 func TestHeNormal(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
 		t.Run("NewHeNormal(&HeNormalConfig{FanIn: 16}) / Init([32,32]) / returns tensor with correct shape and non-nil gradient after backprop", func(t *testing.T) {
 			initializer, err := initializers.NewHeNormal(&initializers.HeNormalConfig{FanIn: 16})
@@ -37,6 +37,8 @@ func TestHeNormal(t *testing.T) {
 				t.Fatal("expected gradient not to be nil")
 			}
 		})
+
+		// ============================== extra functionalities ==============================
 
 		// ============================== validations ==============================
 

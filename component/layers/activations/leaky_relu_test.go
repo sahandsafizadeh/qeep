@@ -12,8 +12,8 @@ func TestLeakyRelu(t *testing.T) {
 
 		// ============================== main functionalities ==============================
 
-		t.Run("LeakyRelu(nil) on mixed negative/zero/positive matrix / Forward() / scales negatives by default 0.01, passes positives unchanged", func(t *testing.T) {
-			activation := activations.NewLeakyRelu(nil)
+		t.Run("NewLeakyRelu(nil) | Forward([3,3] mixed negative/zero/positive) | returns negatives scaled by default 0.01 and positives unchanged", func(t *testing.T) {
+			c := activations.NewLeakyRelu(nil)
 
 			x, err := tensor.Of([][]float64{
 				{-2., -1., -0.01},
@@ -24,12 +24,12 @@ func TestLeakyRelu(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := activation.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([][]float64{
+			h, err := tensor.Of([][]float64{
 				{-0.02, -0.01, -0.0001},
 				{0., 0., 0.},
 				{0.01, 1., 2.},
@@ -38,15 +38,15 @@ func TestLeakyRelu(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("LeakyRelu(M=0.5) on mixed negative/zero/positive matrix / Forward() / scales negatives by 0.5, passes positives unchanged", func(t *testing.T) {
-			activation := activations.NewLeakyRelu(&activations.LeakyReluConfig{M: 0.5})
+		t.Run("NewLeakyRelu(&LeakyReluConfig{M: 0.5}) | Forward([3,3] mixed negative/zero/positive) | returns negatives scaled by 0.5 and positives unchanged", func(t *testing.T) {
+			c := activations.NewLeakyRelu(&activations.LeakyReluConfig{M: 0.5})
 
 			x, err := tensor.Of([][]float64{
 				{-2., -1., -0.01},
@@ -57,12 +57,12 @@ func TestLeakyRelu(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := activation.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([][]float64{
+			h, err := tensor.Of([][]float64{
 				{-1., -0.5, -0.005},
 				{0., 0., 0.},
 				{0.01, 1., 2.},
@@ -71,7 +71,7 @@ func TestLeakyRelu(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -84,10 +84,10 @@ func TestLeakyRelu(t *testing.T) {
 
 		// ============================== validations ==============================
 
-		t.Run("LeakyRelu(nil) / Forward() with no input tensors / returns error: expected exactly one input tensor", func(t *testing.T) {
-			activation := activations.NewLeakyRelu(nil)
+		t.Run("NewLeakyRelu(nil) | Forward() | returns error: expected exactly one input tensor: got (0)", func(t *testing.T) {
+			c := activations.NewLeakyRelu(nil)
 
-			_, err := activation.Forward()
+			_, err := c.Forward()
 			if err == nil {
 				t.Fatal("expected error because of not receiving one input tensor")
 			} else if err.Error() != "LeakyRelu input data validation failed: expected exactly one input tensor: got (0)" {
@@ -95,15 +95,15 @@ func TestLeakyRelu(t *testing.T) {
 			}
 		})
 
-		t.Run("LeakyRelu(nil) / Forward() with two input tensors / returns error: expected exactly one input tensor", func(t *testing.T) {
-			activation := activations.NewLeakyRelu(nil)
+		t.Run("NewLeakyRelu(nil) | Forward(x, x) | returns error: expected exactly one input tensor: got (2)", func(t *testing.T) {
+			c := activations.NewLeakyRelu(nil)
 
 			x, err := tensor.Zeros(nil, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			_, err = activation.Forward(x, x)
+			_, err = c.Forward(x, x)
 			if err == nil {
 				t.Fatal("expected error because of not receiving one input tensor")
 			} else if err.Error() != "LeakyRelu input data validation failed: expected exactly one input tensor: got (2)" {

@@ -10,7 +10,7 @@ import (
 func TestRelu(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
 		t.Run("[3,3] mixed input / Forward() / negatives and zero become 0, positives unchanged", func(t *testing.T) {
 			activation := activations.NewRelu()
@@ -44,6 +44,10 @@ func TestRelu(t *testing.T) {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
+
+		// ============================== extra functionalities ==============================
+
+		// ============================== side effects ==============================
 
 		// ============================== validations ==============================
 

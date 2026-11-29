@@ -11,7 +11,7 @@ import (
 func TestTanh(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
 		t.Run("scalar 1 input / Forward() / output is near (e^2-1)/(e^2+1)", func(t *testing.T) {
 			activation := activations.NewTanh()
@@ -37,6 +37,10 @@ func TestTanh(t *testing.T) {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
+
+		// ============================== extra functionalities ==============================
+
+		// ============================== side effects ==============================
 
 		// ============================== validations ==============================
 

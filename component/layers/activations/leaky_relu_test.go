@@ -10,7 +10,7 @@ import (
 func TestLeakyRelu(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
 		t.Run("LeakyRelu(nil) on mixed negative/zero/positive matrix / Forward() / scales negatives by default 0.01, passes positives unchanged", func(t *testing.T) {
 			activation := activations.NewLeakyRelu(nil)
@@ -77,6 +77,10 @@ func TestLeakyRelu(t *testing.T) {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
+
+		// ============================== extra functionalities ==============================
+
+		// ============================== side effects ==============================
 
 		// ============================== validations ==============================
 

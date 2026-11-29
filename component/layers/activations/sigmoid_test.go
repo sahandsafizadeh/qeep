@@ -11,7 +11,7 @@ import (
 func TestSigmoid(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
 		t.Run("scalar -Inf input / Forward() / output is near 0", func(t *testing.T) {
 			activation := activations.NewSigmoid()
@@ -146,6 +146,10 @@ func TestSigmoid(t *testing.T) {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
+
+		// ============================== extra functionalities ==============================
+
+		// ============================== side effects ==============================
 
 		// ============================== validations ==============================
 

@@ -11,7 +11,7 @@ import (
 func TestSoftmax(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
 		t.Run("[4] uniform zeros input with Dim=0 / Forward() / output equals [4] tensor of 0.25", func(t *testing.T) {
 			activation, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 0})
@@ -267,6 +267,10 @@ func TestSoftmax(t *testing.T) {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
+
+		// ============================== extra functionalities ==============================
+
+		// ============================== side effects ==============================
 
 		// ============================== validations ==============================
 

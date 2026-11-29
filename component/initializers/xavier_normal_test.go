@@ -42,6 +42,35 @@ func TestXavierNormal(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
+		t.Run("NewXavierNormal(&XavierNormalConfig{FanIn: 16, FanOut: 4}) | Init([2^20]) | returns gradient-tracked [2^20] tensor on the given device", func(t *testing.T) {
+			n := 1 << 20
+
+			c, err := initializers.NewXavierNormal(&initializers.XavierNormalConfig{
+				FanIn:  16,
+				FanOut: 4,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Init([]int{n}, dev)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h := []int{n}
+
+			if shape := y.Shape(); !slices.Equal(shape, h) {
+				t.Fatalf("expected tensor to have shape %v, got %v", h, shape)
+			}
+			if d := y.Device(); d != dev {
+				t.Fatalf("expected tensor's device to be (%s), got (%s)", dev, d)
+			}
+			if !y.GradientTracked() {
+				t.Fatal("expected tensor's gradient to be tracked")
+			}
+		})
+
 		// ============================== validations ==============================
 
 		t.Run("NewXavierNormal(nil) | returns error: nil config", func(t *testing.T) {

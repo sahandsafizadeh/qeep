@@ -13,28 +13,27 @@ func TestUniform(t *testing.T) {
 
 		// ============================== main functionalities ==============================
 
-		t.Run("NewUniform(nil) default-value initializer / Init([32,32]) / returns tensor with correct shape and non-nil gradient after backprop", func(t *testing.T) {
-			initializer, err := initializers.NewUniform(nil)
+		t.Run("NewUniform(nil) | Init([32,32]) | returns gradient-tracked [32,32] tensor on the given device", func(t *testing.T) {
+			c, err := initializers.NewUniform(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			x, err := initializer.Init([]int{32, 32}, dev)
+			y, err := c.Init([]int{32, 32}, dev)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			err = tensor.BackPropagate(x)
-			if err != nil {
-				t.Fatal(err)
-			}
+			h := []int{32, 32}
 
-			if shape := x.Shape(); !slices.Equal(shape, []int{32, 32}) {
-				t.Fatal("expected tensor to have shape [32, 32], got", shape)
+			if shape := y.Shape(); !slices.Equal(shape, h) {
+				t.Fatalf("expected tensor to have shape %v, got %v", h, shape)
 			}
-
-			if x.Gradient() == nil {
-				t.Fatal("expected gradient not to be nil")
+			if d := y.Device(); d != dev {
+				t.Fatalf("expected tensor's device to be (%s), got (%s)", dev, d)
+			}
+			if !y.GradientTracked() {
+				t.Fatal("expected tensor's gradient to be tracked")
 			}
 		})
 
@@ -42,7 +41,7 @@ func TestUniform(t *testing.T) {
 
 		// ============================== validations ==============================
 
-		t.Run("NewUniform(&UniformConfig{Lower: 1, Upper: 1}) / returns error: Lower not less than Upper (equal)", func(t *testing.T) {
+		t.Run("NewUniform(&UniformConfig{Lower: 1, Upper: 1}) | returns error: Lower not less than Upper (equal)", func(t *testing.T) {
 			_, err := initializers.NewUniform(&initializers.UniformConfig{
 				Lower: 1.,
 				Upper: 1.,
@@ -54,7 +53,7 @@ func TestUniform(t *testing.T) {
 			}
 		})
 
-		t.Run("NewUniform(&UniformConfig{Lower: 1.5, Upper: 1}) / returns error: Lower not less than Upper (greater)", func(t *testing.T) {
+		t.Run("NewUniform(&UniformConfig{Lower: 1.5, Upper: 1}) | returns error: Lower not less than Upper (greater)", func(t *testing.T) {
 			_, err := initializers.NewUniform(&initializers.UniformConfig{
 				Lower: 1.5,
 				Upper: 1.,

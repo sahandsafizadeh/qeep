@@ -82,6 +82,35 @@ func TestLeakyRelu(t *testing.T) {
 
 		// ============================== side effects ==============================
 
+		t.Run("NewLeakyRelu(conf{M: 0.5}) | conf.M = 2 then Forward([4] mixed negative/positive) | returns same output as before config change", func(t *testing.T) {
+			conf := &activations.LeakyReluConfig{M: 0.5}
+
+			c := activations.NewLeakyRelu(conf)
+
+			x, err := tensor.Of([]float64{-2., -1., 1., 2.}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y1, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.M = 2.
+
+			y2, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y1.Equals(y2); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
 		// ============================== validations ==============================
 
 		t.Run("NewLeakyRelu(nil) | Forward() | returns error: expected exactly one input tensor: got (0)", func(t *testing.T) {

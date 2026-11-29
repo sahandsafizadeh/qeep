@@ -272,6 +272,41 @@ func TestSoftmax(t *testing.T) {
 
 		// ============================== side effects ==============================
 
+		t.Run("NewSoftmax(conf{Dim: 0}) | conf.Dim = 1 then Forward([2,2] distinct values) | returns same output as before config change", func(t *testing.T) {
+			conf := &activations.SoftmaxConfig{Dim: 0}
+
+			c, err := activations.NewSoftmax(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Of([][]float64{
+				{1., 2.},
+				{4., 8.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y1, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Dim = 1
+
+			y2, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y1.Equals(y2); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
 		// ============================== validations ==============================
 
 		t.Run("NewSoftmax(nil) | returns error: expected config not to be nil", func(t *testing.T) {

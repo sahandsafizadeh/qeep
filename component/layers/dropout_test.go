@@ -31,10 +31,7 @@ func TestDropout(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			h, err := tensor.Of([][]float64{{3., 1., 2.}}, &tensor.Config{
-				Device:    dev,
-				GradTrack: false,
-			})
+			h, err := tensor.Of([][]float64{{3., 1., 2.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -65,17 +62,11 @@ func TestDropout(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			h1, err := tensor.Of(0., &tensor.Config{
-				Device:    dev,
-				GradTrack: true,
-			})
+			h1, err := tensor.Of(0., &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			h2, err := tensor.Of(-10., &tensor.Config{
-				Device:    dev,
-				GradTrack: true,
-			})
+			h2, err := tensor.Of(-10., &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -193,10 +184,7 @@ func TestDropout(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			h, err := tensor.Full([]int{10, 10, 100}, 3., &tensor.Config{
-				Device:    dev,
-				GradTrack: true,
-			})
+			h, err := tensor.Full([]int{10, 10, 100}, 3., &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}

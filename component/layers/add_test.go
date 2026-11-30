@@ -35,10 +35,7 @@ func TestAdd(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			h, err := tensor.Of(-2., &tensor.Config{
-				Device:    dev,
-				GradTrack: false,
-			})
+			h, err := tensor.Of(-2., &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}

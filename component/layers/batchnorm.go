@@ -138,10 +138,7 @@ func (c *BatchNorm) forward(x tensor.Tensor) (y tensor.Tensor, err error) {
 	dev := _var.Device()
 	dims := _var.Shape()
 
-	epsilone, err := tensor.Full(dims, c.eps, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	epsilone, err := tensor.Full(dims, c.eps, &tensor.Config{Device: dev})
 	if err != nil {
 		return y, err
 	}

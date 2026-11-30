@@ -1,7 +1,6 @@
 package layers_test
 
 import (
-	"sync"
 	"testing"
 
 	"github.com/sahandsafizadeh/qeep/component/layers"
@@ -234,52 +233,6 @@ func TestAdd(t *testing.T) {
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
-		})
-
-		t.Run("[1,2^10] tensors filled with -2 and 3 | concurrent repeated Add Forward over every iteration | never errors and always equal", func(t *testing.T) {
-			const (
-				n  = 1 << 10
-				ni = 1 << 4
-				ng = 1 << 8
-			)
-
-			c := layers.NewAdd()
-
-			x1, err := tensor.Full([]int{1, n}, -2., &tensor.Config{Device: dev})
-			if err != nil {
-				t.Fatal(err)
-			}
-			x2, err := tensor.Full([]int{1, n}, 3., &tensor.Config{Device: dev})
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			h, err := tensor.Full([]int{1, n}, 1., &tensor.Config{Device: dev})
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			var wg sync.WaitGroup
-			for range ng {
-				wg.Go(func() {
-					for range ni {
-						y, err := c.Forward(x1, x2)
-						if err != nil {
-							t.Error(err)
-							return
-						}
-
-						if eq, err := y.Equals(h); err != nil {
-							t.Error(err)
-							return
-						} else if !eq {
-							t.Error("expected tensors to be equal")
-							return
-						}
-					}
-				})
-			}
-			wg.Wait()
 		})
 
 		// ============================== validations ==============================

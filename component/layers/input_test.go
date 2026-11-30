@@ -55,7 +55,34 @@ func TestInput(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
-		// ============================== side effects ==============================
+		t.Run("large [1,2^20] tensor filled with -2 | Input Forward | returns Full([1,2^20], -2)", func(t *testing.T) {
+			n := 1 << 20
+
+			c := layers.NewInput()
+
+			x, err := tensor.Full([]int{1, n}, -2., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c.SeedFunc = func() tensor.Tensor { return x }
+
+			y, err := c.Forward()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Full([]int{1, n}, -2., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
 
 		// ============================== validations ==============================
 

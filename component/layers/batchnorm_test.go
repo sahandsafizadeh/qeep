@@ -1224,4 +1224,51 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 	})
+
+	tensor.RunTestLogicCrossDevice(func(d1 tensor.Device, d2 tensor.Device) {
+
+		// ============================== side effects ==============================
+
+		t.Run("NewBatchNorm(conf{Device: d1}) | conf.Device = d2 then Forward([[2,4],[8,16]] on d1) without grad track | returns same output as before config change", func(t *testing.T) {
+			conf := &layers.BatchNormConfig{
+				Momentum: 0.5,
+				Eps:      3.,
+				Device:   d1,
+			}
+
+			c, err := layers.NewBatchNorm(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Device = d2
+
+			x, err := tensor.Of([][]float64{
+				{2., 4.},
+				{8., 16.},
+			}, &tensor.Config{Device: d1})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Of([][]float64{
+				{1., 2.},
+				{4., 8.},
+			}, &tensor.Config{Device: d1})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+	})
 }

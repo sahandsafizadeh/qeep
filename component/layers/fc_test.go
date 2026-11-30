@@ -838,6 +838,56 @@ func TestFC(t *testing.T) {
 			}
 		})
 	})
+
+	tensor.RunTestLogicCrossDevice(func(d1 tensor.Device, d2 tensor.Device) {
+
+		// ============================== side effects ==============================
+
+		t.Run("NewFC(conf{Device: d1}) | conf.Device = d2 then Forward([[1,2],[4,8]] on d1) | returns same output as before config change", func(t *testing.T) {
+			conf := &layers.FCConfig{
+				Outputs: 1,
+				Initializers: map[string]layers.Initializer{
+					"Weight": initializers.NewFull(&initializers.FullConfig{Value: 3.}),
+					"Bias":   initializers.NewFull(&initializers.FullConfig{Value: 1.}),
+				},
+				Device: d1,
+			}
+
+			c, err := layers.NewFC(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Device = d2
+
+			x, err := tensor.Of([][]float64{
+				{1., 2.},
+				{4., 8.},
+			}, &tensor.Config{Device: d1})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Of([][]float64{
+				{10.},
+				{37.},
+			}, &tensor.Config{Device: d1})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+	})
 }
 
 /* ----- helpers ----- */

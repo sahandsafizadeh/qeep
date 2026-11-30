@@ -12,7 +12,7 @@ func TestInput(t *testing.T) {
 
 		// ============================== main functionalities ==============================
 
-		t.Run("Input with SeedFunc returning nil / Forward() / returns nil tensor", func(t *testing.T) {
+		t.Run("NewInput() with SeedFunc returning nil | Forward() | returns nil tensor", func(t *testing.T) {
 			c := layers.NewInput()
 			c.SeedFunc = func() tensor.Tensor { return nil }
 
@@ -26,7 +26,7 @@ func TestInput(t *testing.T) {
 			}
 		})
 
-		t.Run("Input with SeedFunc returning [0,1,2,3,4,5] / Forward() / returns same values", func(t *testing.T) {
+		t.Run("NewInput() with SeedFunc returning [0,1,2,3,4,5] | Forward() | returns [0,1,2,3,4,5]", func(t *testing.T) {
 			c := layers.NewInput()
 
 			x, err := tensor.Of([]float64{0., 1., 2., 3., 4., 5.}, &tensor.Config{Device: dev})
@@ -59,7 +59,7 @@ func TestInput(t *testing.T) {
 
 		// ============================== validations ==============================
 
-		t.Run("Input / Forward(x) with 1 input tensor / returns error: expected no input tensors", func(t *testing.T) {
+		t.Run("NewInput() | Forward(x) | returns error: expected no input tensors: got (1)", func(t *testing.T) {
 			c := layers.NewInput()
 			c.SeedFunc = func() tensor.Tensor { return nil }
 
@@ -76,7 +76,7 @@ func TestInput(t *testing.T) {
 			}
 		})
 
-		t.Run("Input / Forward(x, x) with 2 input tensors / returns error: expected no input tensors", func(t *testing.T) {
+		t.Run("NewInput() | Forward(x, x) | returns error: expected no input tensors: got (2)", func(t *testing.T) {
 			c := layers.NewInput()
 			c.SeedFunc = func() tensor.Tensor { return nil }
 

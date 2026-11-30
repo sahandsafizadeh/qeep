@@ -12,7 +12,7 @@ func TestConcat(t *testing.T) {
 
 		// ============================== main functionalities ==============================
 
-		t.Run("1D / Forward([-1,2,-3], [4,-5]) mixed tracking, Dim=0 / output equals [-1,2,-3,4,-5]", func(t *testing.T) {
+		t.Run("NewConcat(&ConcatConfig{Dim: 0}) | Forward([-1,2,-3], [4,-5]) mixed tracking | returns [-1,2,-3,4,-5]", func(t *testing.T) {
 			c, err := layers.NewConcat(&layers.ConcatConfig{Dim: 0})
 			if err != nil {
 				t.Fatal(err)
@@ -50,7 +50,7 @@ func TestConcat(t *testing.T) {
 			}
 		})
 
-		t.Run("2D / Forward([2,2], [2,3]) mixed tracking, Dim=1 / output equals [2,5]", func(t *testing.T) {
+		t.Run("NewConcat(&ConcatConfig{Dim: 1}) | Forward([2,2], [2,3]) mixed tracking | returns [2,5] concatenated tensor", func(t *testing.T) {
 			c, err := layers.NewConcat(&layers.ConcatConfig{Dim: 1})
 			if err != nil {
 				t.Fatal(err)
@@ -97,7 +97,7 @@ func TestConcat(t *testing.T) {
 			}
 		})
 
-		t.Run("3D / Forward three [1,2,1] tensors mixed tracking, Dim=0 / output equals [3,2,1]", func(t *testing.T) {
+		t.Run("NewConcat(&ConcatConfig{Dim: 0}) | Forward three [1,2,1] tensors mixed tracking | returns [3,2,1] concatenated tensor", func(t *testing.T) {
 			c, err := layers.NewConcat(&layers.ConcatConfig{Dim: 0})
 			if err != nil {
 				t.Fatal(err)
@@ -152,7 +152,7 @@ func TestConcat(t *testing.T) {
 
 		// ============================== validations ==============================
 
-		t.Run("NewConcat(nil) / returns error: nil config", func(t *testing.T) {
+		t.Run("NewConcat(nil) | returns error: expected config not to be nil", func(t *testing.T) {
 			_, err := layers.NewConcat(nil)
 			if err == nil {
 				t.Fatal("expected error because of nil input config")
@@ -161,7 +161,7 @@ func TestConcat(t *testing.T) {
 			}
 		})
 
-		t.Run("NewConcat with negative Dim / returns error: expected Dim not to be negative", func(t *testing.T) {
+		t.Run("NewConcat(&ConcatConfig{Dim: -1}) | returns error: expected 'Dim' not to be negative: got (-1)", func(t *testing.T) {
 			_, err := layers.NewConcat(&layers.ConcatConfig{Dim: -1})
 			if err == nil {
 				t.Fatal("expected error because of negative 'Dim'")
@@ -170,7 +170,7 @@ func TestConcat(t *testing.T) {
 			}
 		})
 
-		t.Run("no input tensors / Forward() / returns error: expected at least two input tensors", func(t *testing.T) {
+		t.Run("NewConcat(&ConcatConfig{Dim: 0}) | Forward() | returns error: expected at least two input tensors: got (0)", func(t *testing.T) {
 			c, err := layers.NewConcat(&layers.ConcatConfig{Dim: 0})
 			if err != nil {
 				t.Fatal(err)
@@ -184,7 +184,7 @@ func TestConcat(t *testing.T) {
 			}
 		})
 
-		t.Run("one input tensor / Forward(x) / returns error: expected at least two input tensors", func(t *testing.T) {
+		t.Run("NewConcat(&ConcatConfig{Dim: 0}) | Forward(x) | returns error: expected at least two input tensors: got (1)", func(t *testing.T) {
 			c, err := layers.NewConcat(&layers.ConcatConfig{Dim: 0})
 			if err != nil {
 				t.Fatal(err)

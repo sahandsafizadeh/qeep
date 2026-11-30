@@ -12,7 +12,7 @@ func TestBatchNorm(t *testing.T) {
 
 		// ============================== main functionalities ==============================
 
-		t.Run("BatchNorm(eps=1e-10) / Forward([[3]]) without grad track / output near 3", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Eps: 1e-10}) | Forward([[3]]) without grad track | returns value near 3", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Eps:    1e-10,
 				Device: dev,
@@ -55,7 +55,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm(eps=1e-10) / Forward([[3]]) with grad track / output near 0", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Eps: 1e-10}) | Forward([[3]]) with grad track | returns value near 0", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Eps:    1e-10,
 				Device: dev,
@@ -98,7 +98,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=0.5) / Forward([[3,1,2]]) with grad track / output near 0", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 0.5}) | Forward([[3,1,2]]) with grad track | returns values near 0", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      0.5,
@@ -142,7 +142,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=0.5) / Forward([[3,1,2]]) without grad track / output uses running stats", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 0.5}) after tracked Forward([[3,1,2]]) | Forward([[3,1,2]]) without grad track | returns values normalized by running stats", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      0.5,
@@ -199,7 +199,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=1e-10) / Forward([3x4]) with grad track / normalizes across batch", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) | Forward([3,4] distinct values) with grad track | returns values normalized across batch", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
@@ -255,7 +255,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=1e-10) / Forward([2x4]) with grad track / output near ±0.707", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) | Forward([2,4] distinct values) with grad track | returns values near 0 or ±0.707", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
@@ -308,7 +308,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=1e-10) / Forward([[0,0,0,0]]) without grad track after two grad passes / output uses running stats", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) after tracked Forward([3,4]) then tracked Forward([2,4]) | Forward([[0,0,0,0]]) without grad track | returns values normalized by running stats", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
@@ -391,7 +391,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=1e-10) / Forward([2x3x4]) 3D input with grad track / normalizes across batch and spatial dims", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) | Forward([2,3,4] distinct values) with grad track | returns values normalized across batch and spatial dims", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
@@ -468,7 +468,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=1e-10) / Forward([[[0,0,0,0]]]) without grad track after 3D grad pass / output uses running stats", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) after tracked Forward([2,3,4]) | Forward([[[0,0,0,0]]]) without grad track | returns values normalized by running stats", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
@@ -542,7 +542,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=1e-10) / Forward([8x32x32x3] ones) with grad track / output near 0", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) | Forward([8,32,32,3] ones) with grad track | returns values near 0", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
@@ -586,7 +586,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=1e-10) / Forward([1x32x32x3] zeros) without grad track after ones pass / output near -0.707", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) after tracked Forward([8,32,32,3] ones) | Forward([1,32,32,3] zeros) without grad track | returns values near -0.707", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
@@ -643,7 +643,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm(default config nil) / train [[1,0],[-1,0]] then test [[0,0]] / test near 0", func(t *testing.T) {
+		t.Run("NewBatchNorm(nil) after tracked Forward([[1,0],[-1,0]]) | Forward([[0,0]]) without grad track | returns values near 0", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(nil)
 			if err != nil {
 				t.Fatal(err)
@@ -699,7 +699,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm(default config empty) / train [[1,0],[-1,0]] then test [[0,0]] / test near 0", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{}) after tracked Forward([[1,0],[-1,0]]) | Forward([[0,0]]) without grad track | returns values near 0", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{})
 			if err != nil {
 				t.Fatal(err)
@@ -755,7 +755,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm layer / Weights() / before first forward, all 4 weights are uninitialized", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) before any Forward | Weights() | returns 4 nil weights with only first 2 trainable", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
@@ -784,7 +784,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm layer / Weights() / after Forward(), returns 4 initialized weights pointing to Beta, Gamma, MovingMean, MovingVar", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) after Forward([4,8,8] ones) | Weights() | returns 4 initialized weights pointing to Beta, Gamma, MovingMean, MovingVar", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
@@ -822,7 +822,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm layer / Weights() / inference, pre-initialized weights stay the same after Forward()", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) with pre-initialized weights | Forward([4,8,8] ones) without grad track | does not replace any weight", func(t *testing.T) {
 			// ----- given -----
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
@@ -897,7 +897,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm layer / Weights() / train, only trainable pre-initialized weights stay the same after Forward()", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) with pre-initialized weights | Forward([4,8,8] ones) with grad track | does not replace Beta and Gamma but replaces MovingMean and MovingVar", func(t *testing.T) {
 			// ----- given -----
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
@@ -981,7 +981,7 @@ func TestBatchNorm(t *testing.T) {
 
 		// ============================== validations ==============================
 
-		t.Run("NewBatchNorm(Momentum=-0.01) / returns error: Momentum must not be negative", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: -0.01}) | returns error: expected 'Momentum' to be positive: got (-0.010000)", func(t *testing.T) {
 			_, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: -0.01,
 			})
@@ -992,7 +992,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("NewBatchNorm(Eps=-0.001) / returns error: Eps must be positive", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Eps: -0.001}) | returns error: expected 'Eps' to be positive: got (-0.001000)", func(t *testing.T) {
 			_, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0,
 				Eps:      -0.001,
@@ -1004,7 +1004,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm.Forward() with no inputs / returns error: expected exactly one input tensor", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{default Momentum and Eps}) | Forward() | returns error: expected exactly one input tensor: got (0)", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: layers.BatchNormDefaultMomentum,
 				Eps:      layers.BatchNormDefaultEps,
@@ -1021,7 +1021,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm.Forward() with two inputs / returns error: expected exactly one input tensor", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{default Momentum and Eps}) | Forward(x, x) | returns error: expected exactly one input tensor: got (2)", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: layers.BatchNormDefaultMomentum,
 				Eps:      layers.BatchNormDefaultEps,
@@ -1043,7 +1043,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm.Forward() with scalar input / returns error: expected at least two dimensions", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{default Momentum and Eps}) | Forward(scalar) | returns error: expected input tensor to have at least two dimensions (batch, ..., feature): got (0)", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: layers.BatchNormDefaultMomentum,
 				Eps:      layers.BatchNormDefaultEps,
@@ -1065,7 +1065,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm.Forward() with 1D input / returns error: expected at least two dimensions", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{default Momentum and Eps}) | Forward([4] zeros) | returns error: expected input tensor to have at least two dimensions (batch, ..., feature): got (1)", func(t *testing.T) {
 			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: layers.BatchNormDefaultMomentum,
 				Eps:      layers.BatchNormDefaultEps,

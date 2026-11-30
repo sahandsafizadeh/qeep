@@ -12,7 +12,7 @@ func TestDropout(t *testing.T) {
 
 		// ============================== main functionalities ==============================
 
-		t.Run("Dropout(nil) / Forward([[3,1,2]]) without grad track / output equals [[3,1,2]]", func(t *testing.T) {
+		t.Run("NewDropout(nil) | Forward([[3,1,2]]) without grad track | returns [[3,1,2]]", func(t *testing.T) {
 			c, err := layers.NewDropout(nil)
 			if err != nil {
 				t.Fatal(err)
@@ -46,7 +46,7 @@ func TestDropout(t *testing.T) {
 			}
 		})
 
-		t.Run("Dropout(nil) / Forward(-5) scalar with grad track / output equals 0 or -10", func(t *testing.T) {
+		t.Run("NewDropout(nil) | Forward(-5) with grad track | returns 0 or -10", func(t *testing.T) {
 			c, err := layers.NewDropout(nil)
 			if err != nil {
 				t.Fatal(err)
@@ -94,7 +94,7 @@ func TestDropout(t *testing.T) {
 			}
 		})
 
-		t.Run("Dropout(rate=0.9) / Forward([[1]]) with grad track / output near 0 or near 10", func(t *testing.T) {
+		t.Run("NewDropout(&DropoutConfig{Rate: 0.9}) | Forward([[1]]) with grad track | returns value near 0 or 10", func(t *testing.T) {
 			c, err := layers.NewDropout(&layers.DropoutConfig{
 				Rate: 0.9,
 			})
@@ -176,7 +176,7 @@ func TestDropout(t *testing.T) {
 			}
 		})
 
-		t.Run("Dropout(rate=0) / Forward(Full([10,10,100], 3)) with grad track / output equals Full([10,10,100], 3)", func(t *testing.T) {
+		t.Run("NewDropout(&DropoutConfig{Rate: 0}) | Forward(Full([10,10,100], 3)) with grad track | returns Full([10,10,100], 3)", func(t *testing.T) {
 			c, err := layers.NewDropout(&layers.DropoutConfig{
 				Rate: 0,
 			})
@@ -218,7 +218,7 @@ func TestDropout(t *testing.T) {
 
 		// ============================== validations ==============================
 
-		t.Run("NewDropout(rate=-0.1) / returns error: Rate out of range [0,1)", func(t *testing.T) {
+		t.Run("NewDropout(&DropoutConfig{Rate: -0.1}) | returns error: expected 'Rate' to be in range [0,1): got (-0.100000)", func(t *testing.T) {
 			_, err := layers.NewDropout(&layers.DropoutConfig{
 				Rate: -0.1,
 			})
@@ -229,7 +229,7 @@ func TestDropout(t *testing.T) {
 			}
 		})
 
-		t.Run("NewDropout(rate=1) / returns error: Rate out of range [0,1)", func(t *testing.T) {
+		t.Run("NewDropout(&DropoutConfig{Rate: 1}) | returns error: expected 'Rate' to be in range [0,1): got (1.000000)", func(t *testing.T) {
 			_, err := layers.NewDropout(&layers.DropoutConfig{
 				Rate: 1,
 			})
@@ -240,7 +240,7 @@ func TestDropout(t *testing.T) {
 			}
 		})
 
-		t.Run("NewDropout(rate=1.001) / returns error: Rate out of range [0,1)", func(t *testing.T) {
+		t.Run("NewDropout(&DropoutConfig{Rate: 1.001}) | returns error: expected 'Rate' to be in range [0,1): got (1.001000)", func(t *testing.T) {
 			_, err := layers.NewDropout(&layers.DropoutConfig{
 				Rate: 1.001,
 			})
@@ -251,7 +251,7 @@ func TestDropout(t *testing.T) {
 			}
 		})
 
-		t.Run("Dropout(nil) / Forward() with no input tensors / returns error: expected exactly one input tensor", func(t *testing.T) {
+		t.Run("NewDropout(nil) | Forward() | returns error: expected exactly one input tensor: got (0)", func(t *testing.T) {
 			c, err := layers.NewDropout(nil)
 			if err != nil {
 				t.Fatal(err)
@@ -265,7 +265,7 @@ func TestDropout(t *testing.T) {
 			}
 		})
 
-		t.Run("Dropout(nil) / Forward(x, x) with two input tensors / returns error: expected exactly one input tensor", func(t *testing.T) {
+		t.Run("NewDropout(nil) | Forward(x, x) | returns error: expected exactly one input tensor: got (2)", func(t *testing.T) {
 			c, err := layers.NewDropout(nil)
 			if err != nil {
 				t.Fatal(err)

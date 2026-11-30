@@ -12,7 +12,7 @@ func TestAdd(t *testing.T) {
 
 		// ============================== main functionalities ==============================
 
-		t.Run("scalar (0-dim) / Forward(-4, 2) both untracked / output equals -2", func(t *testing.T) {
+		t.Run("NewAdd() | Forward(-4, 2) both untracked | returns -2", func(t *testing.T) {
 			c := layers.NewAdd()
 
 			x1, err := tensor.Of(-4., &tensor.Config{
@@ -50,7 +50,7 @@ func TestAdd(t *testing.T) {
 			}
 		})
 
-		t.Run("1D / Forward([-1,2,-3], [4,-5,6]) mixed tracking / output equals [3,-3,3]", func(t *testing.T) {
+		t.Run("NewAdd() | Forward([-1,2,-3], [4,-5,6]) mixed tracking | returns [3,-3,3]", func(t *testing.T) {
 			c := layers.NewAdd()
 
 			x1, err := tensor.Of([]float64{-1., 2., -3.}, &tensor.Config{
@@ -85,7 +85,7 @@ func TestAdd(t *testing.T) {
 			}
 		})
 
-		t.Run("2D / Forward([[-1,2],[3,-4]], [[5,-6],[-7,8]]) mixed tracking / output equals [[4,-4],[-4,4]]", func(t *testing.T) {
+		t.Run("NewAdd() | Forward([[-1,2],[3,-4]], [[5,-6],[-7,8]]) mixed tracking | returns [[4,-4],[-4,4]]", func(t *testing.T) {
 			c := layers.NewAdd()
 
 			x1, err := tensor.Of([][]float64{
@@ -129,7 +129,7 @@ func TestAdd(t *testing.T) {
 			}
 		})
 
-		t.Run("3D / Forward both tracked / output equals [[[-9],[8]],[[-3],[4]]]", func(t *testing.T) {
+		t.Run("NewAdd() | Forward([2,2,1], [2,2,1]) both tracked | returns [[[-9],[8]],[[-3],[4]]]", func(t *testing.T) {
 			c := layers.NewAdd()
 
 			x1, err := tensor.Of([][][]float64{
@@ -173,7 +173,7 @@ func TestAdd(t *testing.T) {
 			}
 		})
 
-		t.Run("broadcasting / Forward(Zeros([3,1,5,1]), Ones([1,2,3,4,1,6])) / output equals Ones([1,2,3,4,5,6])", func(t *testing.T) {
+		t.Run("NewAdd() | Forward(Zeros([3,1,5,1]), Ones([1,2,3,4,1,6])) with broadcasting | returns Ones([1,2,3,4,5,6])", func(t *testing.T) {
 			c := layers.NewAdd()
 
 			x1, err := tensor.Zeros([]int{3, 1, 5, 1}, &tensor.Config{Device: dev})
@@ -208,7 +208,7 @@ func TestAdd(t *testing.T) {
 
 		// ============================== validations ==============================
 
-		t.Run("one input tensor / Forward(x) / returns error: expected exactly two input tensors", func(t *testing.T) {
+		t.Run("NewAdd() | Forward(x) | returns error: expected exactly two input tensors: got (1)", func(t *testing.T) {
 			c := layers.NewAdd()
 
 			x, err := tensor.Zeros(nil, &tensor.Config{Device: dev})
@@ -224,7 +224,7 @@ func TestAdd(t *testing.T) {
 			}
 		})
 
-		t.Run("three input tensors / Forward(x, x, x) / returns error: expected exactly two input tensors", func(t *testing.T) {
+		t.Run("NewAdd() | Forward(x, x, x) | returns error: expected exactly two input tensors: got (3)", func(t *testing.T) {
 			c := layers.NewAdd()
 
 			x, err := tensor.Zeros(nil, &tensor.Config{Device: dev})

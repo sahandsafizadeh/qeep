@@ -13,7 +13,7 @@ func TestFC(t *testing.T) {
 
 		// ============================== main functionalities ==============================
 
-		t.Run("FC(1->1, weight=3, bias=1) / Forward([[-1]]) / returns [[-2]]", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 1}) with Weight=3, Bias=1 | Forward([[-1]]) | returns [[-2]]", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
@@ -48,7 +48,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC(4->1, weight=-2, bias=3) / Forward([[-2,0,1,2]]) / returns [[1]]", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 1}) with Weight=-2, Bias=3 | Forward([[-2,0,1,2]]) | returns [[1]]", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
@@ -83,7 +83,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC(5->2, weight=5, bias=-1) / Forward([[-3,-2,1,1,5]]) / returns [[9,9]]", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 2}) with Weight=5, Bias=-1 | Forward([[-3,-2,1,1,5]]) | returns [[9,9]]", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 2,
 				Initializers: map[string]layers.Initializer{
@@ -118,7 +118,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC(8->3, weight=2, bias=1) / Forward(4x8 batch) / returns correct 4x3 output", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 3}) with Weight=2, Bias=1 | Forward([4,8] batch) | returns expected [4,3] output", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 3,
 				Initializers: map[string]layers.Initializer{
@@ -163,7 +163,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC(1->2, seq weight/bias) / Forward([[3]]) / returns [[4, 8]]", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 2}) with sequential Weight and Bias | Forward([[3]]) | returns [[4,8]]", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 2,
 				Initializers: map[string]layers.Initializer{
@@ -203,7 +203,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC(2->3, seq weight/bias) / Forward([[1, 2]]) / returns [[10, 14, 18]]", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 3}) with sequential Weight and Bias | Forward([[1,2]]) | returns [[10,14,18]]", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 3,
 				Initializers: map[string]layers.Initializer{
@@ -246,7 +246,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC(8->3, seq weight/bias) / Forward(5x8 batch) / returns correct 5x3 output", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 3}) with sequential Weight and Bias | Forward([5,8] batch) | returns expected [5,3] output", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 3,
 				Initializers: map[string]layers.Initializer{
@@ -307,7 +307,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC layer / Weights() / before first forward, both weights are uninitialized", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 3}) before any Forward | Weights() | returns 2 trainable nil weights", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 3,
 				Device:  dev,
@@ -329,7 +329,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC layer / Weights() / after Forward(), returns 2 trainable weights pointing to Weight and Bias", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 3}) after Forward([4,8] ones) | Weights() | returns 2 initialized trainable weights pointing to Weight and Bias", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 3,
 				Device:  dev,
@@ -361,7 +361,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC layer / Weights() / pre-initialized weights stay the same after Forward()", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 3}) with pre-initialized Weight and Bias | Forward([4,8] ones) | does not replace Weight and Bias", func(t *testing.T) {
 			// ----- given -----
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 3,
@@ -420,7 +420,7 @@ func TestFC(t *testing.T) {
 
 		// ============================== validations ==============================
 
-		t.Run("NewFC(nil) / returns error: nil config", func(t *testing.T) {
+		t.Run("NewFC(nil) | returns error: expected config not to be nil", func(t *testing.T) {
 			_, err := layers.NewFC(nil)
 			if err == nil {
 				t.Fatal("expected error because of nil input config")
@@ -429,7 +429,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("NewFC(Outputs=0) / returns error: non-positive Outputs", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 0}) | returns error: expected 'Outputs' to be positive: got (0)", func(t *testing.T) {
 			_, err := layers.NewFC(&layers.FCConfig{Outputs: 0})
 			if err == nil {
 				t.Fatal("expected error because of non-positive 'Outputs'")
@@ -438,7 +438,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("NewFC(Outputs=-1) / returns error: non-positive Outputs", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: -1}) | returns error: expected 'Outputs' to be positive: got (-1)", func(t *testing.T) {
 			_, err := layers.NewFC(&layers.FCConfig{Outputs: -1})
 			if err == nil {
 				t.Fatal("expected error because of non-positive 'Outputs'")
@@ -447,7 +447,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC(1->1) / Forward() with 0 input tensors / returns error: expected exactly one input tensor", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 1}) | Forward() | returns error: expected exactly one input tensor: got (0)", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Device:  dev,
@@ -464,7 +464,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC(1->1) / Forward(x, x) with 2 input tensors / returns error: expected exactly one input tensor", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 1}) | Forward(x, x) | returns error: expected exactly one input tensor: got (2)", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Device:  dev,
@@ -486,7 +486,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC(1->1) / Forward(1-D tensor) / returns error: input must have exactly two dimensions", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 1}) | Forward([1] zeros) | returns error: expected input tensor to have exactly two dimensions (batch, data): got (1)", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Device:  dev,
@@ -508,7 +508,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC(1->1) / Forward(3-D tensor) / returns error: input must have exactly two dimensions", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 1}) | Forward([1,1,1] zeros) | returns error: expected input tensor to have exactly two dimensions (batch, data): got (3)", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Device:  dev,
@@ -530,7 +530,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC with Weight initializer returning 1-D tensor / Forward() / returns error: initialized weight must have exactly two dimensions", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 1}) with Weight initializer returning 1D tensor | Forward([1,1] zeros) | returns error: expected 'Weight' parameter to have exactly two dimensions", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
@@ -554,7 +554,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC with Weight initializer returning 3-D tensor / Forward() / returns error: initialized weight must have exactly two dimensions", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 1}) with Weight initializer returning 3D tensor | Forward([1,1] zeros) | returns error: expected 'Weight' parameter to have exactly two dimensions", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
@@ -578,7 +578,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC with Bias initializer returning 0-D tensor / Forward() / returns error: initialized bias must have exactly one dimension", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 1}) with Bias initializer returning 0D tensor | Forward([1,1] zeros) | returns error: expected 'Bias' parameter to have exactly one dimension", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
@@ -602,7 +602,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC with Bias initializer returning 2-D tensor / Forward() / returns error: initialized bias must have exactly one dimension", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 1}) with Bias initializer returning 2D tensor | Forward([1,1] zeros) | returns error: expected 'Bias' parameter to have exactly one dimension", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
@@ -626,7 +626,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC with Weight initializer returning wrong 2-D row size / Forward() / returns error: Weight row size must match input size", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 1}) with Weight initializer returning wrong row size | Forward([1,1] zeros) | returns error: expected 'Weight' parameter row size to match the input size: (2) != (1)", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
@@ -650,7 +650,7 @@ func TestFC(t *testing.T) {
 			}
 		})
 
-		t.Run("FC with Bias initializer returning wrong 1-D size / Forward() / returns error: Bias size must match Outputs", func(t *testing.T) {
+		t.Run("NewFC(&FCConfig{Outputs: 1}) with Bias initializer returning wrong size | Forward([1,1] zeros) | returns error: expected 'Bias' parameter size to match the output size: (2) != (1)", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{

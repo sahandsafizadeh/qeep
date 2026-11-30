@@ -28,6 +28,10 @@ const (
 	BatchNormDefaultEps      = 1e-3
 )
 
+// NewBatchNorm returns a BatchNorm layer,
+// which maps its input x to Gamma * (x - mean) / sqrt(var + Eps) + Beta,
+// where mean and var are computed separately for each element of the last dimension.
+// A gradient tracked x is normalized by its own statistics, an untracked one by the moving ones.
 func NewBatchNorm(conf *BatchNormConfig) (c *BatchNorm, err error) {
 	conf, err = toValidBatchNormConfig(conf)
 	if err != nil {

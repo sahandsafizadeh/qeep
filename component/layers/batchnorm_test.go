@@ -977,7 +977,144 @@ func TestBatchNorm(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
+		t.Run("large [2^20,1] tensor filled with 5 | BatchNorm{Momentum: 0.5, Eps: 1} Forward with grad track | returns Full([2^20,1], 0)", func(t *testing.T) {
+			n := 1 << 20
+
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+				Momentum: 0.5,
+				Eps:      1.,
+				Device:   dev,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Full([]int{n, 1}, 5., &tensor.Config{
+				Device:    dev,
+				GradTrack: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Full([]int{n, 1}, 0., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
 		// ============================== side effects ==============================
+
+		t.Run("NewBatchNorm(conf{Momentum: 0.5, Eps: 0.5}) | conf.Momentum = 0.9 then tracked Forward([[2,4],[2,4]]) and untracked Forward([[2,4],[8,16]]) | returns same output as before config change", func(t *testing.T) {
+			conf := &layers.BatchNormConfig{
+				Momentum: 0.5,
+				Eps:      0.5,
+				Device:   dev,
+			}
+
+			c, err := layers.NewBatchNorm(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Momentum = 0.9
+
+			xinit, err := tensor.Of([][]float64{
+				{2., 4.},
+				{2., 4.},
+			}, &tensor.Config{
+				Device:    dev,
+				GradTrack: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			_, err = c.Forward(xinit)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Of([][]float64{
+				{2., 4.},
+				{8., 16.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Of([][]float64{
+				{1., 2.},
+				{7., 14.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
+		t.Run("NewBatchNorm(conf{Eps: 3}) | conf.Eps = 15 then Forward([[2,4],[8,16]]) without grad track | returns same output as before config change", func(t *testing.T) {
+			conf := &layers.BatchNormConfig{
+				Momentum: 0.5,
+				Eps:      3.,
+				Device:   dev,
+			}
+
+			c, err := layers.NewBatchNorm(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Eps = 15.
+
+			x, err := tensor.Of([][]float64{
+				{2., 4.},
+				{8., 16.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Of([][]float64{
+				{1., 2.},
+				{4., 8.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
 
 		// ============================== validations ==============================
 

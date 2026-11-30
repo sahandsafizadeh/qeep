@@ -9,6 +9,8 @@ import (
 type Add struct {
 }
 
+// NewAdd returns an Add layer,
+// which computes the element-wise sum of its two inputs.
 func NewAdd() *Add {
 	return &Add{}
 }

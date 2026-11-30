@@ -14,6 +14,8 @@ type ConcatConfig struct {
 	Dim int
 }
 
+// NewConcat returns a Concat layer,
+// which joins two or more inputs along the configured Dim.
 func NewConcat(conf *ConcatConfig) (c *Concat, err error) {
 	conf, err = toValidConcatConfig(conf)
 	if err != nil {

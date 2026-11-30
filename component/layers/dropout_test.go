@@ -1,6 +1,7 @@
 package layers_test
 
 import (
+	"sync"
 	"testing"
 
 	"github.com/sahandsafizadeh/qeep/component/layers"
@@ -95,9 +96,7 @@ func TestDropout(t *testing.T) {
 		})
 
 		t.Run("NewDropout(&DropoutConfig{Rate: 0.9}) | Forward([[1]]) with grad track | returns value near 0 or 10", func(t *testing.T) {
-			c, err := layers.NewDropout(&layers.DropoutConfig{
-				Rate: 0.9,
-			})
+			c, err := layers.NewDropout(&layers.DropoutConfig{Rate: 0.9})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -177,9 +176,7 @@ func TestDropout(t *testing.T) {
 		})
 
 		t.Run("NewDropout(&DropoutConfig{Rate: 0}) | Forward(Full([10,10,100], 3)) with grad track | returns Full([10,10,100], 3)", func(t *testing.T) {
-			c, err := layers.NewDropout(&layers.DropoutConfig{
-				Rate: 0,
-			})
+			c, err := layers.NewDropout(&layers.DropoutConfig{Rate: 0})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -214,14 +211,128 @@ func TestDropout(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
+		t.Run("large [1,2^20] tracked tensor filled with -2 | Dropout(&DropoutConfig{Rate: 0}) Forward | returns [1,2^20] tensor filled with -2", func(t *testing.T) {
+			n := 1 << 20
+
+			c, err := layers.NewDropout(&layers.DropoutConfig{Rate: 0})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Full([]int{1, n}, -2., &tensor.Config{
+				Device:    dev,
+				GradTrack: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Full([]int{1, n}, -2., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
+		t.Run("[1,2^10] untracked tensor filled with 3 | concurrent repeated Dropout(nil) Forward over every iteration | never errors and always equal", func(t *testing.T) {
+			const (
+				n  = 1 << 10
+				ni = 1 << 4
+				ng = 1 << 8
+			)
+
+			c, err := layers.NewDropout(nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Full([]int{1, n}, 3., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Full([]int{1, n}, 3., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			var wg sync.WaitGroup
+			for range ng {
+				wg.Go(func() {
+					for range ni {
+						y, err := c.Forward(x)
+						if err != nil {
+							t.Error(err)
+							return
+						}
+
+						if eq, err := y.Equals(h); err != nil {
+							t.Error(err)
+							return
+						} else if !eq {
+							t.Error("expected tensors to be equal")
+							return
+						}
+					}
+				})
+			}
+			wg.Wait()
+		})
+
 		// ============================== side effects ==============================
+
+		t.Run("NewDropout(conf{Rate: 0}) | conf.Rate = 0.9 then Forward([[1,2],[4,8]]) with grad track | returns same output as before config change", func(t *testing.T) {
+			conf := &layers.DropoutConfig{Rate: 0}
+
+			c, err := layers.NewDropout(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Of([][]float64{
+				{1., 2.},
+				{4., 8.},
+			}, &tensor.Config{
+				Device:    dev,
+				GradTrack: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y1, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Rate = 0.9
+
+			y2, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y1.Equals(y2); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
 
 		// ============================== validations ==============================
 
 		t.Run("NewDropout(&DropoutConfig{Rate: -0.1}) | returns error: expected 'Rate' to be in range [0,1): got (-0.100000)", func(t *testing.T) {
-			_, err := layers.NewDropout(&layers.DropoutConfig{
-				Rate: -0.1,
-			})
+			_, err := layers.NewDropout(&layers.DropoutConfig{Rate: -0.1})
 			if err == nil {
 				t.Fatal("expected error because of non-positive 'Rate'")
 			} else if err.Error() != "Dropout config data validation failed: expected 'Rate' to be in range [0,1): got (-0.100000)" {
@@ -230,9 +341,7 @@ func TestDropout(t *testing.T) {
 		})
 
 		t.Run("NewDropout(&DropoutConfig{Rate: 1}) | returns error: expected 'Rate' to be in range [0,1): got (1.000000)", func(t *testing.T) {
-			_, err := layers.NewDropout(&layers.DropoutConfig{
-				Rate: 1,
-			})
+			_, err := layers.NewDropout(&layers.DropoutConfig{Rate: 1})
 			if err == nil {
 				t.Fatal("expected error because of 'Rate' being greater than or equal to (1)")
 			} else if err.Error() != "Dropout config data validation failed: expected 'Rate' to be in range [0,1): got (1.000000)" {
@@ -241,9 +350,7 @@ func TestDropout(t *testing.T) {
 		})
 
 		t.Run("NewDropout(&DropoutConfig{Rate: 1.001}) | returns error: expected 'Rate' to be in range [0,1): got (1.001000)", func(t *testing.T) {
-			_, err := layers.NewDropout(&layers.DropoutConfig{
-				Rate: 1.001,
-			})
+			_, err := layers.NewDropout(&layers.DropoutConfig{Rate: 1.001})
 			if err == nil {
 				t.Fatal("expected error because of 'Rate' being greater than or equal to (1)")
 			} else if err.Error() != "Dropout config data validation failed: expected 'Rate' to be in range [0,1): got (1.001000)" {

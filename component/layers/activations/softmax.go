@@ -10,13 +10,12 @@ type Softmax struct {
 	dim int
 }
 
-// SoftmaxConfig configures the Softmax activation:
-// every element x_i is mapped to exp(x_i) / sum_j exp(x_j), where j runs along dimension Dim.
 type SoftmaxConfig struct {
 	Dim int
 }
 
-// NewSoftmax returns a Softmax activation.
+// NewSoftmax returns a Softmax activation,
+// which maps every element x_i to exp(x_i) / sum_j exp(x_j), where j runs along the configured Dim.
 func NewSoftmax(conf *SoftmaxConfig) (c *Softmax, err error) {
 	conf, err = toValidSoftmaxConfig(conf)
 	if err != nil {

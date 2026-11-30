@@ -13,7 +13,7 @@ func TestConcat(t *testing.T) {
 		// ============================== main functionalities ==============================
 
 		t.Run("1D / Forward([-1,2,-3], [4,-5]) mixed tracking, Dim=0 / output equals [-1,2,-3,4,-5]", func(t *testing.T) {
-			layer, err := layers.NewConcat(&layers.ConcatConfig{Dim: 0})
+			c, err := layers.NewConcat(&layers.ConcatConfig{Dim: 0})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -33,17 +33,17 @@ func TestConcat(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x1, x2)
+			y, err := c.Forward(x1, x2)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([]float64{-1., 2., -3., 4., -5.}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([]float64{-1., 2., -3., 4., -5.}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -51,7 +51,7 @@ func TestConcat(t *testing.T) {
 		})
 
 		t.Run("2D / Forward([2,2], [2,3]) mixed tracking, Dim=1 / output equals [2,5]", func(t *testing.T) {
-			layer, err := layers.NewConcat(&layers.ConcatConfig{Dim: 1})
+			c, err := layers.NewConcat(&layers.ConcatConfig{Dim: 1})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -77,12 +77,12 @@ func TestConcat(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x1, x2)
+			y, err := c.Forward(x1, x2)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([][]float64{
+			h, err := tensor.Of([][]float64{
 				{-1., 2., 5., -6., 7.},
 				{3., -4., -8., 9., -10.},
 			}, &tensor.Config{Device: dev})
@@ -90,7 +90,7 @@ func TestConcat(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -98,7 +98,7 @@ func TestConcat(t *testing.T) {
 		})
 
 		t.Run("3D / Forward three [1,2,1] tensors mixed tracking, Dim=0 / output equals [3,2,1]", func(t *testing.T) {
-			layer, err := layers.NewConcat(&layers.ConcatConfig{Dim: 0})
+			c, err := layers.NewConcat(&layers.ConcatConfig{Dim: 0})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -125,12 +125,12 @@ func TestConcat(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x1, x2, x3)
+			y, err := c.Forward(x1, x2, x3)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([][][]float64{
+			h, err := tensor.Of([][][]float64{
 				{{-5.}, {1.}},
 				{{-9.}, {2.}},
 				{{-4.}, {7.}},
@@ -139,7 +139,7 @@ func TestConcat(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -171,12 +171,12 @@ func TestConcat(t *testing.T) {
 		})
 
 		t.Run("no input tensors / Forward() / returns error: expected at least two input tensors", func(t *testing.T) {
-			layer, err := layers.NewConcat(&layers.ConcatConfig{Dim: 0})
+			c, err := layers.NewConcat(&layers.ConcatConfig{Dim: 0})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward()
+			_, err = c.Forward()
 			if err == nil {
 				t.Fatal("expected error because of not receiving at least two input tensors")
 			} else if err.Error() != "Concat input data validation failed: expected at least two input tensors: got (0)" {
@@ -185,7 +185,7 @@ func TestConcat(t *testing.T) {
 		})
 
 		t.Run("one input tensor / Forward(x) / returns error: expected at least two input tensors", func(t *testing.T) {
-			layer, err := layers.NewConcat(&layers.ConcatConfig{Dim: 0})
+			c, err := layers.NewConcat(&layers.ConcatConfig{Dim: 0})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -195,7 +195,7 @@ func TestConcat(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err == nil {
 				t.Fatal("expected error because of not receiving at least two input tensors")
 			} else if err.Error() != "Concat input data validation failed: expected at least two input tensors: got (1)" {

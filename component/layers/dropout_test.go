@@ -13,7 +13,7 @@ func TestDropout(t *testing.T) {
 		// ============================== main functionalities ==============================
 
 		t.Run("Dropout(nil) / Forward([[3,1,2]]) without grad track / output equals [[3,1,2]]", func(t *testing.T) {
-			layer, err := layers.NewDropout(nil)
+			c, err := layers.NewDropout(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -26,12 +26,12 @@ func TestDropout(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([][]float64{{3., 1., 2.}}, &tensor.Config{
+			h, err := tensor.Of([][]float64{{3., 1., 2.}}, &tensor.Config{
 				Device:    dev,
 				GradTrack: false,
 			})
@@ -39,7 +39,7 @@ func TestDropout(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -47,7 +47,7 @@ func TestDropout(t *testing.T) {
 		})
 
 		t.Run("Dropout(nil) / Forward(-5) scalar with grad track / output equals 0 or -10", func(t *testing.T) {
-			layer, err := layers.NewDropout(nil)
+			c, err := layers.NewDropout(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -60,19 +60,19 @@ func TestDropout(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp1, err := tensor.Of(0., &tensor.Config{
+			h1, err := tensor.Of(0., &tensor.Config{
 				Device:    dev,
 				GradTrack: true,
 			})
 			if err != nil {
 				t.Fatal(err)
 			}
-			exp2, err := tensor.Of(-10., &tensor.Config{
+			h2, err := tensor.Of(-10., &tensor.Config{
 				Device:    dev,
 				GradTrack: true,
 			})
@@ -80,11 +80,11 @@ func TestDropout(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			eq1, err := act.Equals(exp1)
+			eq1, err := y.Equals(h1)
 			if err != nil {
 				t.Fatal(err)
 			}
-			eq2, err := act.Equals(exp2)
+			eq2, err := y.Equals(h2)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -95,7 +95,7 @@ func TestDropout(t *testing.T) {
 		})
 
 		t.Run("Dropout(rate=0.9) / Forward([[1]]) with grad track / output near 0 or near 10", func(t *testing.T) {
-			layer, err := layers.NewDropout(&layers.DropoutConfig{
+			c, err := layers.NewDropout(&layers.DropoutConfig{
 				Rate: 0.9,
 			})
 			if err != nil {
@@ -110,35 +110,35 @@ func TestDropout(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expl1, err := tensor.Of([][]float64{{-0.1}}, &tensor.Config{Device: dev})
+			hl1, err := tensor.Of([][]float64{{-0.1}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu1, err := tensor.Of([][]float64{{0.1}}, &tensor.Config{Device: dev})
+			hu1, err := tensor.Of([][]float64{{0.1}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			expl2, err := tensor.Of([][]float64{{9.9}}, &tensor.Config{Device: dev})
+			hl2, err := tensor.Of([][]float64{{9.9}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu2, err := tensor.Of([][]float64{{10.1}}, &tensor.Config{Device: dev})
+			hu2, err := tensor.Of([][]float64{{10.1}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			inRange1 := func() (bool, error) {
-				if p, err := act.Gt(expl1); err != nil {
+				if p, err := y.Gt(hl1); err != nil {
 					return false, err
 				} else if p.Sum() < float64(p.NElems()) {
 					return false, nil
 				}
-				if p, err := act.Lt(expu1); err != nil {
+				if p, err := y.Lt(hu1); err != nil {
 					return false, err
 				} else if p.Sum() < float64(p.NElems()) {
 					return false, nil
@@ -148,12 +148,12 @@ func TestDropout(t *testing.T) {
 			}
 
 			inRange2 := func() (bool, error) {
-				if p, err := act.Gt(expl2); err != nil {
+				if p, err := y.Gt(hl2); err != nil {
 					return false, err
 				} else if p.Sum() < float64(p.NElems()) {
 					return false, nil
 				}
-				if p, err := act.Lt(expu2); err != nil {
+				if p, err := y.Lt(hu2); err != nil {
 					return false, err
 				} else if p.Sum() < float64(p.NElems()) {
 					return false, nil
@@ -162,22 +162,22 @@ func TestDropout(t *testing.T) {
 				return true, nil
 			}
 
-			ok1, err := inRange1()
+			eq1, err := inRange1()
 			if err != nil {
 				t.Fatal(err)
 			}
-			ok2, err := inRange2()
+			eq2, err := inRange2()
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if !ok1 && !ok2 {
+			if !eq1 && !eq2 {
 				t.Fatal("expected output to be in range")
 			}
 		})
 
 		t.Run("Dropout(rate=0) / Forward(Full([10,10,100], 3)) with grad track / output equals Full([10,10,100], 3)", func(t *testing.T) {
-			layer, err := layers.NewDropout(&layers.DropoutConfig{
+			c, err := layers.NewDropout(&layers.DropoutConfig{
 				Rate: 0,
 			})
 			if err != nil {
@@ -192,12 +192,12 @@ func TestDropout(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Full([]int{10, 10, 100}, 3., &tensor.Config{
+			h, err := tensor.Full([]int{10, 10, 100}, 3., &tensor.Config{
 				Device:    dev,
 				GradTrack: true,
 			})
@@ -205,7 +205,7 @@ func TestDropout(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -252,12 +252,12 @@ func TestDropout(t *testing.T) {
 		})
 
 		t.Run("Dropout(nil) / Forward() with no input tensors / returns error: expected exactly one input tensor", func(t *testing.T) {
-			layer, err := layers.NewDropout(nil)
+			c, err := layers.NewDropout(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward()
+			_, err = c.Forward()
 			if err == nil {
 				t.Fatal("expected error because of not receiving one input tensor")
 			} else if err.Error() != "Dropout input data validation failed: expected exactly one input tensor: got (0)" {
@@ -266,7 +266,7 @@ func TestDropout(t *testing.T) {
 		})
 
 		t.Run("Dropout(nil) / Forward(x, x) with two input tensors / returns error: expected exactly one input tensor", func(t *testing.T) {
-			layer, err := layers.NewDropout(nil)
+			c, err := layers.NewDropout(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -276,7 +276,7 @@ func TestDropout(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x, x)
+			_, err = c.Forward(x, x)
 			if err == nil {
 				t.Fatal("expected error because of not receiving one input tensor")
 			} else if err.Error() != "Dropout input data validation failed: expected exactly one input tensor: got (2)" {

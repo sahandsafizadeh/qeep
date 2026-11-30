@@ -14,7 +14,7 @@ func TestFC(t *testing.T) {
 		// ============================== main functionalities ==============================
 
 		t.Run("FC(1->1, weight=3, bias=1) / Forward([[-1]]) / returns [[-2]]", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
 					"Weight": initializers.NewFull(&initializers.FullConfig{Value: 3.}),
@@ -31,17 +31,17 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([][]float64{{-2.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{-2.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -49,7 +49,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC(4->1, weight=-2, bias=3) / Forward([[-2,0,1,2]]) / returns [[1]]", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
 					"Weight": initializers.NewFull(&initializers.FullConfig{Value: -2.}),
@@ -66,17 +66,17 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([][]float64{{1.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{1.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -84,7 +84,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC(5->2, weight=5, bias=-1) / Forward([[-3,-2,1,1,5]]) / returns [[9,9]]", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 2,
 				Initializers: map[string]layers.Initializer{
 					"Weight": initializers.NewFull(&initializers.FullConfig{Value: 5.}),
@@ -101,17 +101,17 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([][]float64{{9., 9.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{9., 9.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -119,7 +119,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC(8->3, weight=2, bias=1) / Forward(4x8 batch) / returns correct 4x3 output", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 3,
 				Initializers: map[string]layers.Initializer{
 					"Weight": initializers.NewFull(&initializers.FullConfig{Value: 2.}),
@@ -141,12 +141,12 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([][]float64{
+			h, err := tensor.Of([][]float64{
 				{57., 57., 57.},
 				{73., 73., 73.},
 				{89., 89., 89.},
@@ -156,7 +156,7 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -164,7 +164,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC(1->2, seq weight/bias) / Forward([[3]]) / returns [[4, 8]]", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 2,
 				Initializers: map[string]layers.Initializer{
 					"Weight": new(seqInitializer),
@@ -186,17 +186,17 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([][]float64{{4., 8.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{4., 8.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -204,7 +204,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC(2->3, seq weight/bias) / Forward([[1, 2]]) / returns [[10, 14, 18]]", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 3,
 				Initializers: map[string]layers.Initializer{
 					"Weight": new(seqInitializer),
@@ -229,17 +229,17 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([][]float64{{10., 14., 18.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{10., 14., 18.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -247,7 +247,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC(8->3, seq weight/bias) / Forward(5x8 batch) / returns correct 5x3 output", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 3,
 				Initializers: map[string]layers.Initializer{
 					"Weight": new(seqInitializer),
@@ -284,12 +284,12 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([][]float64{
+			h, err := tensor.Of([][]float64{
 				{93., 102., 111.},
 				{185., 202., 219.},
 				{1., 2., 3.},
@@ -300,7 +300,7 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -308,7 +308,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC layer / Weights() / before first forward, both weights are uninitialized", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 3,
 				Device:  dev,
 			})
@@ -316,21 +316,21 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			weights := layer.Weights()
-			if len(weights) != 2 {
-				t.Fatalf("expected FC to have (2) weights: got (%d)", len(weights))
+			ws := c.Weights()
+			if len(ws) != 2 {
+				t.Fatalf("expected FC to have (2) weights: got (%d)", len(ws))
 			}
 
-			if !weights[0].Trainable || *weights[0].Value != nil {
+			if !ws[0].Trainable || *ws[0].Value != nil {
 				t.Fatal("expected FC weight (0) to be trainable with nil value")
 			}
-			if !weights[1].Trainable || *weights[1].Value != nil {
+			if !ws[1].Trainable || *ws[1].Value != nil {
 				t.Fatal("expected FC weight (1) to be trainable with nil value")
 			}
 		})
 
 		t.Run("FC layer / Weights() / after Forward(), returns 2 trainable weights pointing to Weight and Bias", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 3,
 				Device:  dev,
 			})
@@ -343,27 +343,27 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			weights := layer.Weights()
-			if len(weights) != 2 {
-				t.Fatalf("expected FC to have (2) weights: got (%d)", len(weights))
+			ws := c.Weights()
+			if len(ws) != 2 {
+				t.Fatalf("expected FC to have (2) weights: got (%d)", len(ws))
 			}
 
-			if !weights[0].Trainable || *weights[0].Value == nil || weights[0].Value != &layer.Weight {
+			if !ws[0].Trainable || *ws[0].Value == nil || ws[0].Value != &c.Weight {
 				t.Fatal("expected FC weight (0) to be trainable, non-nil and point to 'Weight'")
 			}
-			if !weights[1].Trainable || *weights[1].Value == nil || weights[1].Value != &layer.Bias {
+			if !ws[1].Trainable || *ws[1].Value == nil || ws[1].Value != &c.Bias {
 				t.Fatal("expected FC weight (1) to be trainable, non-nil and point to 'Bias'")
 			}
 		})
 
 		t.Run("FC layer / Weights() / pre-initialized weights stay the same after Forward()", func(t *testing.T) {
 			// ----- given -----
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 3,
 				Device:  dev,
 			})
@@ -386,8 +386,8 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			layer.Weight = w
-			layer.Bias = b
+			c.Weight = w
+			c.Bias = b
 
 			// ----- when -----
 			x, err := tensor.Ones([]int{4, 8}, &tensor.Config{Device: dev})
@@ -395,21 +395,21 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- then -----
-			weights := layer.Weights()
-			if len(weights) != 2 {
-				t.Fatalf("expected FC to have (2) weights: got (%d)", len(weights))
+			ws := c.Weights()
+			if len(ws) != 2 {
+				t.Fatalf("expected FC to have (2) weights: got (%d)", len(ws))
 			}
 
-			if !weights[0].Trainable || *weights[0].Value != w || weights[0].Value != &layer.Weight {
+			if !ws[0].Trainable || *ws[0].Value != w || ws[0].Value != &c.Weight {
 				t.Fatal("expected FC weight (0) to be trainable, stay the same and point to 'Weight'")
 			}
-			if !weights[1].Trainable || *weights[1].Value != b || weights[1].Value != &layer.Bias {
+			if !ws[1].Trainable || *ws[1].Value != b || ws[1].Value != &c.Bias {
 				t.Fatal("expected FC weight (1) to be trainable, stay the same and point to 'Bias'")
 			}
 		})
@@ -448,7 +448,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC(1->1) / Forward() with 0 input tensors / returns error: expected exactly one input tensor", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Device:  dev,
 			})
@@ -456,7 +456,7 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward()
+			_, err = c.Forward()
 			if err == nil {
 				t.Fatal("expected error because of not receiving one input tensor")
 			} else if err.Error() != "FC input data validation failed: expected exactly one input tensor: got (0)" {
@@ -465,7 +465,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC(1->1) / Forward(x, x) with 2 input tensors / returns error: expected exactly one input tensor", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Device:  dev,
 			})
@@ -478,7 +478,7 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x, x)
+			_, err = c.Forward(x, x)
 			if err == nil {
 				t.Fatal("expected error because of not receiving one input tensor")
 			} else if err.Error() != "FC input data validation failed: expected exactly one input tensor: got (2)" {
@@ -487,7 +487,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC(1->1) / Forward(1-D tensor) / returns error: input must have exactly two dimensions", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Device:  dev,
 			})
@@ -500,7 +500,7 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err == nil {
 				t.Fatal("expected error because of tensor having more/less than two dimensions")
 			} else if err.Error() != "FC input data validation failed: expected input tensor to have exactly two dimensions (batch, data): got (1)" {
@@ -509,7 +509,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC(1->1) / Forward(3-D tensor) / returns error: input must have exactly two dimensions", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Device:  dev,
 			})
@@ -522,7 +522,7 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err == nil {
 				t.Fatal("expected error because of tensor having more/less than two dimensions")
 			} else if err.Error() != "FC input data validation failed: expected input tensor to have exactly two dimensions (batch, data): got (3)" {
@@ -531,7 +531,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC with Weight initializer returning 1-D tensor / Forward() / returns error: initialized weight must have exactly two dimensions", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
 					"Weight": new(oneDInitializer),
@@ -546,7 +546,7 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err == nil {
 				t.Fatal("expected error because of weight initialized with wrong number of dimensions")
 			} else if err.Error() != "FC weight initialization failed: expected 'Weight' parameter to have exactly two dimensions" {
@@ -555,7 +555,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC with Weight initializer returning 3-D tensor / Forward() / returns error: initialized weight must have exactly two dimensions", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
 					"Weight": new(threeDInitializer),
@@ -570,7 +570,7 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err == nil {
 				t.Fatal("expected error because of weight initialized with wrong number of dimensions")
 			} else if err.Error() != "FC weight initialization failed: expected 'Weight' parameter to have exactly two dimensions" {
@@ -579,7 +579,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC with Bias initializer returning 0-D tensor / Forward() / returns error: initialized bias must have exactly one dimension", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
 					"Bias": new(zeroDInitializer),
@@ -594,7 +594,7 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err == nil {
 				t.Fatal("expected error because of weights initialized with more/less than one dimension")
 			} else if err.Error() != "FC weight initialization failed: expected 'Bias' parameter to have exactly one dimension" {
@@ -603,7 +603,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC with Bias initializer returning 2-D tensor / Forward() / returns error: initialized bias must have exactly one dimension", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
 					"Bias": new(twoDInitializer),
@@ -618,7 +618,7 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err == nil {
 				t.Fatal("expected error because of weights initialized with more/less than one dimension")
 			} else if err.Error() != "FC weight initialization failed: expected 'Bias' parameter to have exactly one dimension" {
@@ -627,7 +627,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC with Weight initializer returning wrong 2-D row size / Forward() / returns error: Weight row size must match input size", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
 					"Weight": new(wrong2DInitializer),
@@ -642,7 +642,7 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err == nil {
 				t.Fatal("expected error because of weight initialized with wrong row size")
 			} else if err.Error() != "FC weight initialization failed: expected 'Weight' parameter row size to match the input size: (2) != (1)" {
@@ -651,7 +651,7 @@ func TestFC(t *testing.T) {
 		})
 
 		t.Run("FC with Bias initializer returning wrong 1-D size / Forward() / returns error: Bias size must match Outputs", func(t *testing.T) {
-			layer, err := layers.NewFC(&layers.FCConfig{
+			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
 					"Bias": new(wrong1DInitializer),
@@ -666,7 +666,7 @@ func TestFC(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err == nil {
 				t.Fatal("expected error because of weights initialized with wrong size")
 			} else if err.Error() != "FC weight initialization failed: expected 'Bias' parameter size to match the output size: (2) != (1)" {

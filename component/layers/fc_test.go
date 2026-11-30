@@ -416,7 +416,171 @@ func TestFC(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
+		t.Run("large [1,2^20] tensor filled with 2 | FC{Outputs: 1} with Weight=3, Bias=1 Forward | returns Full([1,1], 6*2^20+1)", func(t *testing.T) {
+			n := 1 << 20
+
+			c, err := layers.NewFC(&layers.FCConfig{
+				Outputs: 1,
+				Initializers: map[string]layers.Initializer{
+					"Weight": initializers.NewFull(&initializers.FullConfig{Value: 3.}),
+					"Bias":   initializers.NewFull(&initializers.FullConfig{Value: 1.}),
+				},
+				Device: dev,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Full([]int{1, n}, 2., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Full([]int{1, 1}, 6.*float64(n)+1., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
+		t.Run("small [1,1] tensor filled with 2 | FC{Outputs: 2^20} with Weight=3, Bias=1 Forward | returns Full([1,2^20], 7)", func(t *testing.T) {
+			n := 1 << 20
+
+			c, err := layers.NewFC(&layers.FCConfig{
+				Outputs: n,
+				Initializers: map[string]layers.Initializer{
+					"Weight": initializers.NewFull(&initializers.FullConfig{Value: 3.}),
+					"Bias":   initializers.NewFull(&initializers.FullConfig{Value: 1.}),
+				},
+				Device: dev,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Full([]int{1, 1}, 2., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Full([]int{1, n}, 7., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
 		// ============================== side effects ==============================
+
+		t.Run("NewFC(conf{Outputs: 1}) | conf.Outputs = 2 then Forward([[1,2],[4,8]]) | returns same output as before config change", func(t *testing.T) {
+			conf := &layers.FCConfig{
+				Outputs: 1,
+				Initializers: map[string]layers.Initializer{
+					"Weight": initializers.NewFull(&initializers.FullConfig{Value: 3.}),
+					"Bias":   initializers.NewFull(&initializers.FullConfig{Value: 1.}),
+				},
+				Device: dev,
+			}
+
+			c, err := layers.NewFC(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Outputs = 2
+
+			x, err := tensor.Of([][]float64{
+				{1., 2.},
+				{4., 8.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Of([][]float64{
+				{10.},
+				{37.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
+		t.Run("NewFC(conf{Initializers: Weight=3, Bias=1}) | conf.Initializers[\"Weight\"] = Full(5) then Forward([[1,2],[4,8]]) | returns same output as before config change", func(t *testing.T) {
+			conf := &layers.FCConfig{
+				Outputs: 1,
+				Initializers: map[string]layers.Initializer{
+					"Weight": initializers.NewFull(&initializers.FullConfig{Value: 3.}),
+					"Bias":   initializers.NewFull(&initializers.FullConfig{Value: 1.}),
+				},
+				Device: dev,
+			}
+
+			c, err := layers.NewFC(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Initializers["Weight"] = initializers.NewFull(&initializers.FullConfig{Value: 5.})
+
+			x, err := tensor.Of([][]float64{
+				{1., 2.},
+				{4., 8.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Of([][]float64{
+				{10.},
+				{37.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
 
 		// ============================== validations ==============================
 

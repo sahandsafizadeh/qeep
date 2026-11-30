@@ -78,10 +78,7 @@ func (c *LeakyRelu) toUntrackedFull(x tensor.Tensor, value float64) (y tensor.Te
 	dev := x.Device()
 	dims := x.Shape()
 
-	return tensor.Full(dims, value, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	return tensor.Full(dims, value, &tensor.Config{Device: dev})
 }
 
 func toValidLeakyReluConfig(iconf *LeakyReluConfig) *LeakyReluConfig {

@@ -56,18 +56,12 @@ func (c *Dropout) forward(x tensor.Tensor) (y tensor.Tensor, err error) {
 	dev := x.Device()
 	dims := x.Shape()
 
-	droRate, err := tensor.Full(dims, rate, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	droRate, err := tensor.Full(dims, rate, &tensor.Config{Device: dev})
 	if err != nil {
 		return y, err
 	}
 
-	droProb, err := tensor.RandU(dims, 0, 1, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	droProb, err := tensor.RandU(dims, 0, 1, &tensor.Config{Device: dev})
 	if err != nil {
 		return y, err
 	}

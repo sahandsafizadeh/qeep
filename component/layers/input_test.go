@@ -10,7 +10,7 @@ import (
 func TestInput(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
 		t.Run("Input with SeedFunc returning nil / Forward() / returns nil tensor", func(t *testing.T) {
 			activation := layers.NewInput()
@@ -52,6 +52,10 @@ func TestInput(t *testing.T) {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
+
+		// ============================== extra functionalities ==============================
+
+		// ============================== side effects ==============================
 
 		// ============================== validations ==============================
 

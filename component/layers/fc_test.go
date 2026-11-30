@@ -11,7 +11,7 @@ import (
 func TestFC(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
 		t.Run("FC(1->1, weight=3, bias=1) / Forward([[-1]]) / returns [[-2]]", func(t *testing.T) {
 			layer, err := layers.NewFC(&layers.FCConfig{
@@ -413,6 +413,10 @@ func TestFC(t *testing.T) {
 				t.Fatal("expected FC weight (1) to be trainable, stay the same and point to 'Bias'")
 			}
 		})
+
+		// ============================== extra functionalities ==============================
+
+		// ============================== side effects ==============================
 
 		// ============================== validations ==============================
 

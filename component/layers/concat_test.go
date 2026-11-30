@@ -10,7 +10,7 @@ import (
 func TestConcat(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
 		t.Run("1D / Forward([-1,2,-3], [4,-5]) mixed tracking, Dim=0 / output equals [-1,2,-3,4,-5]", func(t *testing.T) {
 			layer, err := layers.NewConcat(&layers.ConcatConfig{Dim: 0})
@@ -145,6 +145,10 @@ func TestConcat(t *testing.T) {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
+
+		// ============================== extra functionalities ==============================
+
+		// ============================== side effects ==============================
 
 		// ============================== validations ==============================
 

@@ -10,7 +10,7 @@ import (
 func TestDropout(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
 		t.Run("Dropout(nil) / Forward([[3,1,2]]) without grad track / output equals [[3,1,2]]", func(t *testing.T) {
 			layer, err := layers.NewDropout(nil)
@@ -211,6 +211,10 @@ func TestDropout(t *testing.T) {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
+
+		// ============================== extra functionalities ==============================
+
+		// ============================== side effects ==============================
 
 		// ============================== validations ==============================
 

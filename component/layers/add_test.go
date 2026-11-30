@@ -10,7 +10,7 @@ import (
 func TestAdd(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
 		t.Run("scalar (0-dim) / Forward(-4, 2) both untracked / output equals -2", func(t *testing.T) {
 			layer := layers.NewAdd()
@@ -201,6 +201,10 @@ func TestAdd(t *testing.T) {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
+
+		// ============================== extra functionalities ==============================
+
+		// ============================== side effects ==============================
 
 		// ============================== validations ==============================
 

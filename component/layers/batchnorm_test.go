@@ -10,7 +10,7 @@ import (
 func TestBatchNorm(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
 		t.Run("BatchNorm(eps=1e-10) / Forward([[3]]) without grad track / output near 3", func(t *testing.T) {
 			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
@@ -974,6 +974,10 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal("expected BatchNorm weight (3) to be non-trainable, change and point to 'MovingVar'")
 			}
 		})
+
+		// ============================== extra functionalities ==============================
+
+		// ============================== side effects ==============================
 
 		// ============================== validations ==============================
 

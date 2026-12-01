@@ -123,6 +123,37 @@ func TestMSE(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
+		t.Run("large [2^20,1] tensors filled with yp=-1000, yt=1000 | MSE Compute | returns 4000000", func(t *testing.T) {
+			n := 1 << 20
+
+			c := losses.NewMSE()
+
+			xp, err := tensor.Full([]int{n, 1}, -1000., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			xt, err := tensor.Full([]int{n, 1}, 1000., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Compute(xp, xt)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Of(4000000., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
 		// ============================== validations ==============================
 
 		t.Run("NewMSE() | Compute(yp=[1] zeros, yt=[1,1] zeros) | returns error: expected input tensors to have exactly two dimensions (batch, data)", func(t *testing.T) {

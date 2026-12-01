@@ -224,6 +224,46 @@ func TestBCE(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
+		t.Run("large [2^20,1] tensors filled with yp=-1000, yt=1000 | BCE Compute | returns ~27.631", func(t *testing.T) {
+			n := 1 << 20
+
+			c := losses.NewBCE()
+
+			xp, err := tensor.Full([]int{n, 1}, -1000., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			xt, err := tensor.Full([]int{n, 1}, 1000., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Compute(xp, xt)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			hl, err := tensor.Of(27.630, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			hu, err := tensor.Of(27.632, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if p, err := y.Gt(hl); err != nil {
+				t.Fatal(err)
+			} else if p.Sum() < float64(p.NElems()) {
+				t.Fatal("expected output to be in range")
+			}
+			if p, err := y.Lt(hu); err != nil {
+				t.Fatal(err)
+			} else if p.Sum() < float64(p.NElems()) {
+				t.Fatal("expected output to be in range")
+			}
+		})
+
 		// ============================== validations ==============================
 
 		t.Run("NewBCE() | Compute(yp=[1] zeros, yt=[1,1] zeros) | returns error: expected input tensors to have exactly two dimensions (batch, class=1)", func(t *testing.T) {

@@ -6,10 +6,10 @@ import (
 	"github.com/sahandsafizadeh/qeep/tensor"
 )
 
-// BCE is binary cross-entropy loss. Use for binary classification.
 type BCE struct {
 }
 
+// NewBCE returns a binary cross-entropy BCE loss, used for binary classification.
 func NewBCE() *BCE {
 	return new(BCE)
 }
@@ -115,8 +115,5 @@ func (c *BCE) toUntrackedFull(x tensor.Tensor, value float64) (y tensor.Tensor, 
 	dev := x.Device()
 	dims := x.Shape()
 
-	return tensor.Full(dims, value, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	return tensor.Full(dims, value, &tensor.Config{Device: dev})
 }

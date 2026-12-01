@@ -5,4 +5,5 @@
 //   - Layers must consider the batch dimension.
 //   - A layer is responsible for managing its tensors' device.
 //   - Tensors and weights must be initialized lazily after the first Forward call.
+//   - For now, using layers concurrently is not safe, even for inference.
 package layers

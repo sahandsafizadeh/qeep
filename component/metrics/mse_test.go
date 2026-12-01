@@ -165,6 +165,30 @@ func TestMSE(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
+		t.Run("large [2^20,1] tensors filled with yp=-1000, yt=1000 | MSE Accumulate then Result() | returns 4000000", func(t *testing.T) {
+			n := 1 << 20
+
+			c := metrics.NewMSE()
+
+			xp, err := tensor.Full([]int{n, 1}, -1000., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			xt, err := tensor.Full([]int{n, 1}, 1000., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = c.Accumulate(xp, xt)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if y := c.Result(); y != 4000000. {
+				t.Fatalf("expected result to be (4000000): got (%f)", y)
+			}
+		})
+
 		// ============================== validations ==============================
 
 		t.Run("NewMSE() | Accumulate(yp=[1] zeros, yt=[1,1] zeros) | returns error: expected input tensors to have exactly two dimensions (batch, data)", func(t *testing.T) {

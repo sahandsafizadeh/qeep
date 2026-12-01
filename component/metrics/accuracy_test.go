@@ -235,7 +235,70 @@ func TestAccuracy(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
+		t.Run("large [2^20,3] tensors filled with yp=-1000, yt=1000 | Accuracy{OneHotMode: true} Accumulate then Result() | returns 1", func(t *testing.T) {
+			n := 1 << 20
+
+			c := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: true})
+
+			xp, err := tensor.Full([]int{n, 3}, -1000., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			xt, err := tensor.Full([]int{n, 3}, 1000., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = c.Accumulate(xp, xt)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if y := c.Result(); y != 1. {
+				t.Fatalf("expected result to be (1): got (%f)", y)
+			}
+		})
+
 		// ============================== side effects ==============================
+
+		t.Run("NewAccuracy(conf{OneHotMode: false}) | conf.OneHotMode = true then Accumulate([2,1] distinct values) again | returns same Result() as before config change", func(t *testing.T) {
+			conf := &metrics.AccuracyConfig{OneHotMode: false}
+
+			c := metrics.NewAccuracy(conf)
+
+			xp, err := tensor.Of([][]float64{
+				{0.9},
+				{0.1},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			xt, err := tensor.Of([][]float64{
+				{1.},
+				{1.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = c.Accumulate(xp, xt)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y1 := c.Result()
+
+			conf.OneHotMode = true
+
+			err = c.Accumulate(xp, xt)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if y2 := c.Result(); y2 != y1 {
+				t.Fatalf("expected result to be (%f): got (%f)", y1, y2)
+			}
+		})
 
 		// ============================== validations ==============================
 

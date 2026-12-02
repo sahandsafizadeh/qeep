@@ -265,5 +265,25 @@ func TestAdd(t *testing.T) {
 				t.Fatal("unexpected error message returned")
 			}
 		})
+
+		t.Run("NewAdd() | Forward(Zeros([2,3]), Zeros([2,4])) | returns error: mismatching sizes", func(t *testing.T) {
+			c := layers.NewAdd()
+
+			x1, err := tensor.Zeros([]int{2, 3}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			x2, err := tensor.Zeros([]int{2, 4}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			_, err = c.Forward(x1, x2)
+			if err == nil {
+				t.Fatal("expected error because of input tensors' size mismatch")
+			} else if err.Error() != "Add forward failed: Add tensors' broadcasting failed: failed to broadcast first operand: Broadcast input shape validation failed: expected target shape to be (3) or source size to be (1) at dimension (1): got shape (4)" {
+				t.Fatal("unexpected error message returned: " + err.Error())
+			}
+		})
 	})
 }

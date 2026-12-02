@@ -6,7 +6,6 @@ import (
 	"github.com/sahandsafizadeh/qeep/tensor"
 )
 
-// SGD implements stochastic gradient descent with optional momentum and L2 weight decay.
 type SGD struct {
 	learningRate float64
 	weightDecay  float64
@@ -26,6 +25,8 @@ const (
 	SGDDefaultMomentum     = 0.
 )
 
+// NewSGD returns a stochastic gradient descent SGD optimizer with optional momentum and weight decay.
+// A nil config or zero-valued fields fall back to the defaults.
 func NewSGD(conf *SGDConfig) (c *SGD, err error) {
 	conf, err = toValidSGDConfig(conf)
 	if err != nil {

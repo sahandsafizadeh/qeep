@@ -814,6 +814,30 @@ func TestFC(t *testing.T) {
 			}
 		})
 
+		t.Run("NewFC(&FCConfig{Outputs: 1}) with Weight initializer returning wrong column size | Forward([1,1] zeros) | returns error: expected 'Weight' parameter column size to match the output size: (2) != (1)", func(t *testing.T) {
+			c, err := layers.NewFC(&layers.FCConfig{
+				Outputs: 1,
+				Initializers: map[string]layers.Initializer{
+					"Weight": new(wrongColumn2DInitializer),
+				},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Zeros([]int{1, 1}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			_, err = c.Forward(x)
+			if err == nil {
+				t.Fatal("expected error because of weight initialized with wrong column size")
+			} else if err.Error() != "FC weight initialization failed: expected 'Weight' parameter column size to match the output size: (2) != (1)" {
+				t.Fatal("unexpected error message returned")
+			}
+		})
+
 		t.Run("NewFC(&FCConfig{Outputs: 1}) with Bias initializer returning wrong size | Forward([1,1] zeros) | returns error: expected 'Bias' parameter size to match the output size: (2) != (1)", func(t *testing.T) {
 			c, err := layers.NewFC(&layers.FCConfig{
 				Outputs: 1,
@@ -834,6 +858,38 @@ func TestFC(t *testing.T) {
 			if err == nil {
 				t.Fatal("expected error because of weights initialized with wrong size")
 			} else if err.Error() != "FC weight initialization failed: expected 'Bias' parameter size to match the output size: (2) != (1)" {
+				t.Fatal("unexpected error message returned")
+			}
+		})
+
+		t.Run("NewFC(&FCConfig{Outputs: 1}) after Forward([1,1] zeros) | Forward([1,2] zeros) | returns error: expected dimension (1) of first tensor to be equal to dimension (0) of second tensor for matrix multiplication: (2) != (1)", func(t *testing.T) {
+			c, err := layers.NewFC(&layers.FCConfig{
+				Outputs: 1,
+				Device:  dev,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Zeros([]int{1, 1}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			_, err = c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err = tensor.Zeros([]int{1, 2}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			_, err = c.Forward(x)
+			if err == nil {
+				t.Fatal("expected error because of input size not matching the weight row size")
+			} else if err.Error() != "FC forward failed: MatMul tensors' dimension validation failed: expected dimension (1) of first tensor to be equal to dimension (0) of second tensor for matrix multiplication: (2) != (1)" {
 				t.Fatal("unexpected error message returned")
 			}
 		})
@@ -899,6 +955,7 @@ type twoDInitializer struct{}
 type threeDInitializer struct{}
 type wrong1DInitializer struct{}
 type wrong2DInitializer struct{}
+type wrongColumn2DInitializer struct{}
 
 func (c *seqInitializer) Init(shape []int, device tensor.Device) (x tensor.Tensor, err error) {
 	switch len(shape) {
@@ -952,4 +1009,8 @@ func (c *wrong1DInitializer) Init(shape []int, device tensor.Device) (x tensor.T
 
 func (c *wrong2DInitializer) Init(shape []int, device tensor.Device) (x tensor.Tensor, err error) {
 	return tensor.Zeros([]int{shape[0] + 1, shape[1]}, nil)
+}
+
+func (c *wrongColumn2DInitializer) Init(shape []int, device tensor.Device) (x tensor.Tensor, err error) {
+	return tensor.Zeros([]int{shape[0], shape[1] + 1}, nil)
 }

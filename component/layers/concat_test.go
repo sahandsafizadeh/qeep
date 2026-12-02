@@ -282,5 +282,28 @@ func TestConcat(t *testing.T) {
 				t.Fatal("unexpected error message returned")
 			}
 		})
+
+		t.Run("NewConcat(&ConcatConfig{Dim: 1}) | Forward([2,2], [3,2]) | returns error: expected tensor sizes to match in all dimensions except (1)", func(t *testing.T) {
+			c, err := layers.NewConcat(&layers.ConcatConfig{Dim: 1})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x1, err := tensor.Zeros([]int{2, 2}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			x2, err := tensor.Zeros([]int{3, 2}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			_, err = c.Forward(x1, x2)
+			if err == nil {
+				t.Fatal("expected error because of mismatching tensor sizes in non-concatenation dimension")
+			} else if err.Error() != "Concat forward failed: Concat: Concat inputs' dimension validation failed: expected tensor sizes to match in all dimensions except (1): (3) != (2) for dimension (0) for tensor (1)" {
+				t.Fatal("unexpected error message returned")
+			}
+		})
 	})
 }

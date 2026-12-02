@@ -12,7 +12,7 @@ func TestRelu(t *testing.T) {
 
 		// ============================== main functionalities ==============================
 
-		t.Run("NewRelu() | Forward([3,3] mixed negative/zero/positive) | returns 0 for negatives and zeros, and positives unchanged", func(t *testing.T) {
+		t.Run("NewRelu() | Forward([3,3] mixed negative, zero, positive) | returns 0 for negatives and zeros, and positives unchanged", func(t *testing.T) {
 			c := activations.NewRelu()
 
 			x, err := tensor.Of([][]float64{

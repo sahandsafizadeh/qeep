@@ -63,7 +63,7 @@ func TestSigmoid(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSigmoid() | Forward(1) | returns 1/(1+e^(-1))", func(t *testing.T) {
+		t.Run("NewSigmoid() | Forward(1) | returns 1÷(1+e^(-1))", func(t *testing.T) {
 			c := activations.NewSigmoid()
 
 			x, err := tensor.Of(1., &tensor.Config{Device: dev})

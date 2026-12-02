@@ -13,7 +13,7 @@ func TestTanh(t *testing.T) {
 
 		// ============================== main functionalities ==============================
 
-		t.Run("NewTanh() | Forward(1) | returns (e^2-1)/(e^2+1)", func(t *testing.T) {
+		t.Run("NewTanh() | Forward(1) | returns (e^2-1)÷(e^2+1)", func(t *testing.T) {
 			c := activations.NewTanh()
 
 			x, err := tensor.Of(1., &tensor.Config{Device: dev})

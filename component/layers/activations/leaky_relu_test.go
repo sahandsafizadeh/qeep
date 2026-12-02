@@ -12,7 +12,7 @@ func TestLeakyRelu(t *testing.T) {
 
 		// ============================== main functionalities ==============================
 
-		t.Run("NewLeakyRelu(nil) | Forward([3,3] mixed negative/zero/positive) | returns negatives scaled by default 0.01 and positives unchanged", func(t *testing.T) {
+		t.Run("NewLeakyRelu(nil) | Forward([3,3] mixed negative, zero, positive) | returns negatives scaled by default 0.01 and positives unchanged", func(t *testing.T) {
 			c := activations.NewLeakyRelu(nil)
 
 			x, err := tensor.Of([][]float64{
@@ -45,7 +45,7 @@ func TestLeakyRelu(t *testing.T) {
 			}
 		})
 
-		t.Run("NewLeakyRelu(&LeakyReluConfig{M: 0.5}) | Forward([3,3] mixed negative/zero/positive) | returns negatives scaled by 0.5 and positives unchanged", func(t *testing.T) {
+		t.Run("NewLeakyRelu(&LeakyReluConfig{M: 0.5}) | Forward([3,3] mixed negative, zero, positive) | returns negatives scaled by 0.5 and positives unchanged", func(t *testing.T) {
 			c := activations.NewLeakyRelu(&activations.LeakyReluConfig{M: 0.5})
 
 			x, err := tensor.Of([][]float64{
@@ -109,7 +109,7 @@ func TestLeakyRelu(t *testing.T) {
 
 		// ============================== side effects ==============================
 
-		t.Run("NewLeakyRelu(conf{M: 0.5}) | conf.M = 2 then Forward([4] mixed negative/positive) | returns same output as before config change", func(t *testing.T) {
+		t.Run("NewLeakyRelu(conf{M: 0.5}) | conf.M = 2 then Forward([4] mixed negative, positive) | returns same output as before config change", func(t *testing.T) {
 			conf := &activations.LeakyReluConfig{M: 0.5}
 
 			c := activations.NewLeakyRelu(conf)

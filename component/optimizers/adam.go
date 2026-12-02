@@ -147,10 +147,7 @@ func (c *Adam) toUntrackedFull(x tensor.Tensor, value float64) (y tensor.Tensor,
 	dev := x.Device()
 	dims := x.Shape()
 
-	return tensor.Full(dims, value, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	return tensor.Full(dims, value, &tensor.Config{Device: dev})
 }
 
 func toValidAdamConfig(iconf *AdamConfig) (conf *AdamConfig, err error) {

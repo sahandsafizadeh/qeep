@@ -419,7 +419,208 @@ func TestSGD(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
+		t.Run("SGD lr=0.1, large [2^20,1] tensor x=5 | one update step with gradient 30 | x becomes Full([2^20,1], 2)", func(t *testing.T) {
+			n := 1 << 20
+
+			c, err := optimizers.NewSGD(&optimizers.SGDConfig{
+				LearningRate: 0.1,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Full([]int{n, 1}, 5., &tensor.Config{
+				Device:    dev,
+				GradTrack: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y := x.Scale(2.).Scale(3.).Scale(5.)
+
+			err = tensor.BackPropagate(y)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = c.Update(&x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Full([]int{n, 1}, 2., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := x.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
 		// ============================== side effects ==============================
+
+		t.Run("NewSGD(conf{LearningRate: 0.1}), x=5 | conf.LearningRate = 0.5 then one update step with gradient 30 | x becomes 2 as before config change", func(t *testing.T) {
+			conf := &optimizers.SGDConfig{
+				LearningRate: 0.1,
+			}
+
+			c, err := optimizers.NewSGD(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.LearningRate = 0.5
+
+			x, err := tensor.Full(nil, 5., &tensor.Config{
+				Device:    dev,
+				GradTrack: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y := x.Scale(2.).Scale(3.).Scale(5.)
+
+			err = tensor.BackPropagate(y)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = c.Update(&x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Full(nil, 2., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := x.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
+		t.Run("NewSGD(conf{LearningRate: 0.1}), x=5 | conf.WeightDecay = 0.2 then one update step with gradient 30 | x becomes 2 as before config change", func(t *testing.T) {
+			conf := &optimizers.SGDConfig{
+				LearningRate: 0.1,
+				WeightDecay:  optimizers.SGDDefaultWeightDecay,
+			}
+
+			c, err := optimizers.NewSGD(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.WeightDecay = 0.2
+
+			x, err := tensor.Full(nil, 5., &tensor.Config{
+				Device:    dev,
+				GradTrack: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y := x.Scale(2.).Scale(3.).Scale(5.)
+
+			err = tensor.BackPropagate(y)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = c.Update(&x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Full(nil, 2., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := x.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
+		t.Run("NewSGD(conf{LearningRate: 0.1}), x=5 | conf.Momentum = 0.5 then 2 update steps: gradient 30 then 30 | x becomes 2 then -1 as before config change (no momentum accumulation)", func(t *testing.T) {
+			conf := &optimizers.SGDConfig{
+				LearningRate: 0.1,
+				Momentum:     optimizers.SGDDefaultMomentum,
+			}
+
+			c, err := optimizers.NewSGD(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Momentum = 0.5
+
+			x, err := tensor.Full(nil, 5., &tensor.Config{
+				Device:    dev,
+				GradTrack: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// step 1: no stored velocity yet, so momentum cannot affect this step: x = 5 - 0.1*30 = 2
+			y := x.Scale(2.).Scale(3.).Scale(5.)
+
+			err = tensor.BackPropagate(y)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = c.Update(&x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Full(nil, 2., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := x.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal after step 1")
+			}
+
+			err = tensor.ResetGradient(x, true)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// step 2: momentum must still be 0, x = 2 - 0.1*30 = -1 (a leaked momentum=0.5 would give 2 - 0.1*(30+0.5*30) = -2.5)
+			y = x.Scale(2.).Scale(3.).Scale(5.)
+
+			err = tensor.BackPropagate(y)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = c.Update(&x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err = tensor.Full(nil, -1., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := x.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal after step 2")
+			}
+		})
 
 		// ============================== validations ==============================
 

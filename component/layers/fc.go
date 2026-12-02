@@ -2,6 +2,7 @@ package layers
 
 import (
 	"fmt"
+	"maps"
 
 	"github.com/sahandsafizadeh/qeep/component/initializers"
 	"github.com/sahandsafizadeh/qeep/tensor"
@@ -199,6 +200,7 @@ func toValidFCConfig(iconf *FCConfig) (conf *FCConfig, err error) {
 
 	conf = new(FCConfig)
 	*conf = *iconf
+	conf.Initializers = maps.Clone(iconf.Initializers)
 
 	if conf.Device == 0 {
 		conf.Device = tensor.CPU

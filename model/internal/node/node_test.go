@@ -509,7 +509,7 @@ func TestNode(t *testing.T) {
 			}
 		})
 
-		// ============================== error handling ==============================
+		// ============================== validations ==============================
 
 		t.Run("FC node with 2 parent inputs | Forward() | returns error: expected exactly one input tensor", func(t *testing.T) {
 			li1 := layers.NewInput()

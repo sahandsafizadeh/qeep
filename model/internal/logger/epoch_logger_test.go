@@ -1,6 +1,9 @@
 package logger
 
-import "testing"
+import (
+	"maps"
+	"testing"
+)
 
 func TestEpochLogger(t *testing.T) {
 
@@ -138,6 +141,40 @@ func TestEpochLogger(t *testing.T) {
 	})
 
 	// ============================== side effects ==============================
+
+	t.Run("EpochLogger(1 epoch, 1 batch) | FinishEpoch(loss=1.5, validations) | validations remain unchanged", func(t *testing.T) {
+		epochs := 1
+		batches := 1
+		loss := 1.5
+		vres := map[string]float64{"MSE": 2.34555, "Accuracy": 0.82, "dummy": 0.}
+		expvres := maps.Clone(vres)
+		expStartLogs := []string{
+			`Epoch: 1/1;   Progress: 0%`,
+		}
+		expFinishLogs := []string{
+			`Epoch: 1/1;   Duration: 0s;   Loss: 1.5000;   Validations: ["Accuracy": 0.82, "MSE": 2.35, "dummy": 0.00]`,
+		}
+		expProgressLogs := [][]string{
+			{
+				`Epoch: 1/1;   Progress: 100%`,
+			},
+		}
+
+		runEpochLoggerTest(
+			t,
+			epochs,
+			batches,
+			loss,
+			vres,
+			expStartLogs,
+			expFinishLogs,
+			expProgressLogs,
+		)
+
+		if !maps.Equal(vres, expvres) {
+			t.Fatal("expected validations to remain unchanged")
+		}
+	})
 
 	// ============================== validations ==============================
 

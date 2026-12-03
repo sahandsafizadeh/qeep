@@ -41,6 +41,8 @@ func (s *Stream) Error() (err error) {
 	return errors.New(chained.String())
 }
 
+// NewStream creates a Stream representing a node in the computational graph, wrapping the layer
+// built by initFunc and connecting it to the input streams xs.
 func NewStream(initFunc layerInitFunc, xs []*Stream) *Stream {
 	/*
 		CHANGE WITH CAUTION:
@@ -81,6 +83,8 @@ func NewStream(initFunc layerInitFunc, xs []*Stream) *Stream {
 	}
 }
 
+// NewStreamFunc creates a StreamFunc, a constructor that takes one or more input streams and
+// returns a new one wrapping the layer built by initFunc.
 func NewStreamFunc(initFunc layerInitFunc) StreamFunc {
 	return func(xs ...*Stream) *Stream { return NewStream(initFunc, xs) }
 }

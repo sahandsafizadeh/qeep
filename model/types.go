@@ -24,20 +24,20 @@ type FitConfig struct {
 	Metrics map[string]contract.Metric
 }
 
-// Layer is a component that computes outputs from inputs in the forward pass.
+// Layer is a building block of a neural network, which transforms tensors passed through it.
 type Layer = contract.Layer
 
-// WeightedLayer is a Layer that exposes trainable weights for the optimizer.
+// WeightedLayer is a Layer that exposes its weights, trainable or not.
 type WeightedLayer = contract.WeightedLayer
 
-// Loss computes a scalar loss from predicted and target tensors for backpropagation.
+// Loss measures prediction error on a batch, which is backpropagated to train the model.
 type Loss = contract.Loss
 
-// Metric accumulates predictions and targets across batches.
+// Metric scores predictions across batches, which is used for performance validation.
 type Metric = contract.Metric
 
-// Optimizer updates layer weights using gradients computed during backpropagation.
+// Optimizer updates a weight in place using its gradient.
 type Optimizer = contract.Optimizer
 
-// BatchGenerator yields batches of (inputs, target) for training or evaluation.
+// BatchGenerator yields batches of inputs and targets.
 type BatchGenerator = contract.BatchGenerator

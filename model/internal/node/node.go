@@ -94,8 +94,7 @@ func (n *Node) DisableGrad() (err error) {
 	}
 
 	for _, w := range wl.Weights() {
-		// due to lazy weight initialization, weight might still need a Forward call
-		if wv := *w.Value; wv != nil {
+		if wv := *w.Value; wv != nil /* due to lazy weight initialization, weight might still need a Forward call */ {
 			err = tensor.ResetGradient(wv, false)
 			if err != nil {
 				return fmt.Errorf("disable grad operation on node: %w", err)
@@ -113,8 +112,7 @@ func (n *Node) EnableGrad() (err error) {
 	}
 
 	for _, w := range wl.Weights() {
-		// due to lazy weight initialization, weight might still need a Forward call
-		if wv := *w.Value; wv != nil {
+		if wv := *w.Value; wv != nil /* due to lazy weight initialization, weight might still need a Forward call */ {
 			err = tensor.ResetGradient(wv, w.Trainable)
 			if err != nil {
 				return fmt.Errorf("enable grad operation on node: %w", err)

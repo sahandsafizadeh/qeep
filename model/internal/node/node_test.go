@@ -581,6 +581,32 @@ func TestNode(t *testing.T) {
 				t.Fatal("unexpected error message returned")
 			}
 		})
+
+		t.Run("WeightedLayer node with unsupported tensor implementation as weight | DisableGrad() | returns error: unsupported tensor implementation", func(t *testing.T) {
+			lw := &simple2DWeightedLayer{a: struct{ tensor.Tensor }{}}
+
+			nw := node.NewNode(lw)
+
+			err := nw.DisableGrad()
+			if err == nil {
+				t.Fatal("expected error because of tensor implementation validation")
+			} else if err.Error() != "disable grad operation on node: ResetGradient tensor implementation validation failed: unsupported tensor implementation" {
+				t.Fatal("unexpected error message returned")
+			}
+		})
+
+		t.Run("WeightedLayer node with unsupported tensor implementation as weight | EnableGrad() | returns error: unsupported tensor implementation", func(t *testing.T) {
+			lw := &simple2DWeightedLayer{a: struct{ tensor.Tensor }{}}
+
+			nw := node.NewNode(lw)
+
+			err := nw.EnableGrad()
+			if err == nil {
+				t.Fatal("expected error because of tensor implementation validation")
+			} else if err.Error() != "enable grad operation on node: ResetGradient tensor implementation validation failed: unsupported tensor implementation" {
+				t.Fatal("unexpected error message returned")
+			}
+		})
 	})
 }
 

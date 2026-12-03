@@ -12,9 +12,9 @@ import (
 func TestBuiltInLayers(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
-		t.Run("Input() / creating input stream / no error", func(t *testing.T) {
+		t.Run("Input() | creating input stream | returns no error", func(t *testing.T) {
 			x := stream.Input()
 
 			if err := x.Error(); err != nil {
@@ -22,7 +22,7 @@ func TestBuiltInLayers(t *testing.T) {
 			}
 		})
 
-		t.Run("Tanh() / applying to stream / no error", func(t *testing.T) {
+		t.Run("Tanh() | applying to stream | returns no error", func(t *testing.T) {
 			x := stream.Input()
 			x = stream.Tanh()(x)
 
@@ -31,7 +31,7 @@ func TestBuiltInLayers(t *testing.T) {
 			}
 		})
 
-		t.Run("Sigmoid() / applying to stream / no error", func(t *testing.T) {
+		t.Run("Sigmoid() | applying to stream | returns no error", func(t *testing.T) {
 			x := stream.Input()
 			x = stream.Sigmoid()(x)
 
@@ -40,7 +40,7 @@ func TestBuiltInLayers(t *testing.T) {
 			}
 		})
 
-		t.Run("Softmax(nil) / applying to stream with nil config / no error", func(t *testing.T) {
+		t.Run("Softmax(valid config) | applying to stream | returns no error", func(t *testing.T) {
 			x := stream.Input()
 			x = stream.Softmax(&activations.SoftmaxConfig{Dim: 1})(x)
 
@@ -49,7 +49,7 @@ func TestBuiltInLayers(t *testing.T) {
 			}
 		})
 
-		t.Run("Relu() / applying to stream / no error", func(t *testing.T) {
+		t.Run("Relu() | applying to stream | returns no error", func(t *testing.T) {
 			x := stream.Input()
 			x = stream.Relu()(x)
 
@@ -58,7 +58,7 @@ func TestBuiltInLayers(t *testing.T) {
 			}
 		})
 
-		t.Run("LeakyRelu(nil) / applying to stream with nil config / no error", func(t *testing.T) {
+		t.Run("LeakyRelu(nil) | applying to stream | returns no error", func(t *testing.T) {
 			x := stream.Input()
 			x = stream.LeakyRelu(nil)(x)
 
@@ -67,7 +67,7 @@ func TestBuiltInLayers(t *testing.T) {
 			}
 		})
 
-		t.Run("Add() / applying to two streams / no error", func(t *testing.T) {
+		t.Run("Add() | applying to two streams | returns no error", func(t *testing.T) {
 			x := stream.Input()
 			y := stream.Input()
 			z := stream.Add()(x, y)
@@ -77,7 +77,7 @@ func TestBuiltInLayers(t *testing.T) {
 			}
 		})
 
-		t.Run("Concat(valid config) / applying to two streams / no error", func(t *testing.T) {
+		t.Run("Concat(valid config) | applying to two streams | returns no error", func(t *testing.T) {
 			x := stream.Input()
 			y := stream.Input()
 			z := stream.Concat(&layers.ConcatConfig{Dim: 0})(x, y)
@@ -87,7 +87,7 @@ func TestBuiltInLayers(t *testing.T) {
 			}
 		})
 
-		t.Run("Dropout(nil) / applying to stream with nil config / no error", func(t *testing.T) {
+		t.Run("Dropout(nil) | applying to stream | returns no error", func(t *testing.T) {
 			x := stream.Input()
 			x = stream.Dropout(nil)(x)
 
@@ -96,7 +96,7 @@ func TestBuiltInLayers(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm(valid config) / applying to stream / no error", func(t *testing.T) {
+		t.Run("BatchNorm(nil) | applying to stream | returns no error", func(t *testing.T) {
 			x := stream.Input()
 			x = stream.BatchNorm(nil)(x)
 
@@ -105,7 +105,7 @@ func TestBuiltInLayers(t *testing.T) {
 			}
 		})
 
-		t.Run("FC(valid config) / applying to stream / no error", func(t *testing.T) {
+		t.Run("FC(valid config) | applying to stream | returns no error", func(t *testing.T) {
 			x := stream.Input()
 			x = stream.FC(&layers.FCConfig{Outputs: 1})(x)
 

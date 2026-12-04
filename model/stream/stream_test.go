@@ -16,7 +16,7 @@ func TestStream(t *testing.T) {
 
 		// ============================== main functionalities ==============================
 
-		t.Run("two-branch Input→FC→Tanh→FC and Input→FC merged by Add, then Concat of Add and both branches stream / building stream / no error at any node", func(t *testing.T) {
+		t.Run("two-branch Input→FC→Tanh→FC and Input→FC merged by Add, then Concat of Add and both branches stream | Error() on every node | returns no error", func(t *testing.T) {
 			input1 := stream.Input()
 			fc1 := stream.FC(&layers.FCConfig{Outputs: 4})(input1)
 			tanh := stream.Tanh()(fc1)
@@ -52,7 +52,7 @@ func TestStream(t *testing.T) {
 			}
 		})
 
-		t.Run("two-branch Input→FC→Tanh→FC and Input→FC merged by Add, then Concat of Add and both branches stream / each node's cursor / holds the correct layer type", func(t *testing.T) {
+		t.Run("two-branch Input→FC→Tanh→FC and Input→FC merged by Add, then Concat of Add and both branches stream | Cursor() on every node | returns node with the correct layer type", func(t *testing.T) {
 			input1 := stream.Input()
 			fc1 := stream.FC(&layers.FCConfig{Outputs: 4})(input1)
 			tanh := stream.Tanh()(fc1)
@@ -97,7 +97,7 @@ func TestStream(t *testing.T) {
 			}
 		})
 
-		t.Run("two-branch Input→FC→Tanh→FC and Input→FC merged by Add, then Concat of Add and both branches stream / parent and child links between nodes / form a correct two-branch graph", func(t *testing.T) {
+		t.Run("two-branch Input→FC→Tanh→FC and Input→FC merged by Add, then Concat of Add and both branches stream | Parents() and Children() on every node | returns links of a correct two-branch graph", func(t *testing.T) {
 			input1 := stream.Input()
 			fc1 := stream.FC(&layers.FCConfig{Outputs: 4})(input1)
 			tanh := stream.Tanh()(fc1)
@@ -166,7 +166,7 @@ func TestStream(t *testing.T) {
 			}
 		})
 
-		t.Run("two-branch Input→FC→Tanh→FC and Input→FC merged by Add, then Concat of Add and both branches stream / NLayer of each node / reflects correct depth in graph", func(t *testing.T) {
+		t.Run("two-branch Input→FC→Tanh→FC and Input→FC merged by Add, then Concat of Add and both branches stream | NLayer() on every node | returns correct depth in graph", func(t *testing.T) {
 			input1 := stream.Input()
 			fc1 := stream.FC(&layers.FCConfig{Outputs: 4})(input1)
 			tanh := stream.Tanh()(fc1)
@@ -213,7 +213,7 @@ func TestStream(t *testing.T) {
 
 		// ============================== validations ==============================
 
-		t.Run("FC(nil) in stream / Error() at FC node / reports nil config error", func(t *testing.T) {
+		t.Run("FC(nil) in stream | Error() on FC node | returns nil config error", func(t *testing.T) {
 			input := stream.Input()
 			tanh := stream.Tanh()(input)
 			fc := stream.FC(nil)(tanh)
@@ -229,7 +229,7 @@ func TestStream(t *testing.T) {
 			}
 		})
 
-		t.Run("FC(nil) in stream / Error() at downstream Sigmoid node / propagates nil config error", func(t *testing.T) {
+		t.Run("FC(nil) in stream | Error() on downstream Sigmoid node | returns propagated nil config error", func(t *testing.T) {
 			input := stream.Input()
 			tanh := stream.Tanh()(input)
 			fc := stream.FC(nil)(tanh)
@@ -246,7 +246,7 @@ func TestStream(t *testing.T) {
 			}
 		})
 
-		t.Run("FC(nil) followed by FC(Outputs:-1) / Error() at second FC node / accumulates both errors", func(t *testing.T) {
+		t.Run("FC(nil) followed by FC(Outputs:-1) in stream | Error() on second FC node | returns both accumulated errors", func(t *testing.T) {
 			input := stream.Input()
 			tanh := stream.Tanh()(input)
 			fc1 := stream.FC(nil)(tanh)
@@ -265,7 +265,7 @@ func TestStream(t *testing.T) {
 			}
 		})
 
-		t.Run("two-branch stream with FC(nil), FC(Outputs:-1), and Softmax(Dim:-2) / Error() at output node / aggregates all upstream errors from both branches", func(t *testing.T) {
+		t.Run("two-branch stream with FC(nil), FC(Outputs:-1), and Softmax(Dim:-2) | Error() on output node | returns aggregated errors from both branches", func(t *testing.T) {
 			input1 := stream.Input()
 			input2 := stream.Input()
 			tanh1 := stream.Tanh()(input1)

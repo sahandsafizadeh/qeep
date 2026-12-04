@@ -10,25 +10,32 @@ import (
 func TestSimple(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
 		t.Run("NewSimple(5 records, BatchSize=1, no shuffle) / iterating all 5 batches / Count=5 and each record returned individually in order", func(t *testing.T) {
-			x := [][]float64{
+			ix := [][]float64{
 				{0, 1},
 				{1, 2},
 				{2, 3},
 				{3, 4},
 				{4, 5},
 			}
-			y := [][]float64{
+			iy := [][]float64{
 				{1, 0},
 				{0, 1},
 				{1, 0},
 				{0, 1},
 				{1, 0},
 			}
+			hs := []struct{ x, y [][]float64 }{
+				{x: [][]float64{{0, 1}}, y: [][]float64{{1, 0}}},
+				{x: [][]float64{{1, 2}}, y: [][]float64{{0, 1}}},
+				{x: [][]float64{{2, 3}}, y: [][]float64{{1, 0}}},
+				{x: [][]float64{{3, 4}}, y: [][]float64{{0, 1}}},
+				{x: [][]float64{{4, 5}}, y: [][]float64{{1, 0}}},
+			}
 
-			batchgen, err := batchgens.NewSimple(x, y, &batchgens.SimpleConfig{
+			c, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
 				BatchSize: 1,
 				Shuffle:   false,
 				Device:    dev,
@@ -37,48 +44,42 @@ func TestSimple(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			expectedBatches := []struct {
-				x [][]float64
-				y [][]float64
-			}{
-				{x: [][]float64{{0, 1}}, y: [][]float64{{1, 0}}},
-				{x: [][]float64{{1, 2}}, y: [][]float64{{0, 1}}},
-				{x: [][]float64{{2, 3}}, y: [][]float64{{1, 0}}},
-				{x: [][]float64{{3, 4}}, y: [][]float64{{0, 1}}},
-				{x: [][]float64{{4, 5}}, y: [][]float64{{1, 0}}},
+			if cnt := c.Count(); cnt != len(hs) {
+				t.Fatalf("expected batch generator's count value to be (%d): got (%d)", len(hs), cnt)
 			}
-			if count := batchgen.Count(); count != 5 {
-				t.Fatalf("expected batch generator's count value to be (5): got (%d)", count)
-			}
-
-			if !batchgen.HasNext() {
+			if !c.HasNext() {
 				t.Fatal("expected batch generator to have next batch")
 			}
-			for _, exp := range expectedBatches {
-				assertNextBatch(t, batchgen, exp.x, exp.y, dev)
+			for _, h := range hs {
+				assertNextBatch(t, c, h.x, h.y, dev)
 			}
-			if batchgen.HasNext() {
+			if c.HasNext() {
 				t.Fatal("expected batch generator not to have next batch")
 			}
 		})
 
 		t.Run("NewSimple(5 records, BatchSize=2, no shuffle) / iterating all 3 batches / Count=3, pairs of records with remainder of 1", func(t *testing.T) {
-			x := [][]float64{
+			ix := [][]float64{
 				{0, 1},
 				{1, 2},
 				{2, 3},
 				{3, 4},
 				{4, 5},
 			}
-			y := [][]float64{
+			iy := [][]float64{
 				{1, 0},
 				{0, 1},
 				{1, 0},
 				{0, 1},
 				{1, 0},
 			}
+			hs := []struct{ x, y [][]float64 }{
+				{x: [][]float64{{0, 1}, {1, 2}}, y: [][]float64{{1, 0}, {0, 1}}},
+				{x: [][]float64{{2, 3}, {3, 4}}, y: [][]float64{{1, 0}, {0, 1}}},
+				{x: [][]float64{{4, 5}}, y: [][]float64{{1, 0}}},
+			}
 
-			batchgen, err := batchgens.NewSimple(x, y, &batchgens.SimpleConfig{
+			c, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
 				BatchSize: 2,
 				Shuffle:   false,
 				Device:    dev,
@@ -87,46 +88,41 @@ func TestSimple(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			expectedBatches := []struct {
-				x [][]float64
-				y [][]float64
-			}{
-				{x: [][]float64{{0, 1}, {1, 2}}, y: [][]float64{{1, 0}, {0, 1}}},
-				{x: [][]float64{{2, 3}, {3, 4}}, y: [][]float64{{1, 0}, {0, 1}}},
-				{x: [][]float64{{4, 5}}, y: [][]float64{{1, 0}}},
+			if cnt := c.Count(); cnt != len(hs) {
+				t.Fatalf("expected batch generator's count value to be (%d): got (%d)", len(hs), cnt)
 			}
-			if count := batchgen.Count(); count != 3 {
-				t.Fatalf("expected batch generator's count value to be (3): got (%d)", count)
-			}
-
-			if !batchgen.HasNext() {
+			if !c.HasNext() {
 				t.Fatal("expected batch generator to have next batch")
 			}
-			for _, exp := range expectedBatches {
-				assertNextBatch(t, batchgen, exp.x, exp.y, dev)
+			for _, h := range hs {
+				assertNextBatch(t, c, h.x, h.y, dev)
 			}
-			if batchgen.HasNext() {
+			if c.HasNext() {
 				t.Fatal("expected batch generator not to have next batch")
 			}
 		})
 
 		t.Run("NewSimple(5 records, BatchSize=3, no shuffle) / iterating all 2 batches / Count=2, first batch of 3 and remainder of 2", func(t *testing.T) {
-			x := [][]float64{
+			ix := [][]float64{
 				{0, 1},
 				{1, 2},
 				{2, 3},
 				{3, 4},
 				{4, 5},
 			}
-			y := [][]float64{
+			iy := [][]float64{
 				{1, 0},
 				{0, 1},
 				{1, 0},
 				{0, 1},
 				{1, 0},
 			}
+			hs := []struct{ x, y [][]float64 }{
+				{x: [][]float64{{0, 1}, {1, 2}, {2, 3}}, y: [][]float64{{1, 0}, {0, 1}, {1, 0}}},
+				{x: [][]float64{{3, 4}, {4, 5}}, y: [][]float64{{0, 1}, {1, 0}}},
+			}
 
-			batchgen, err := batchgens.NewSimple(x, y, &batchgens.SimpleConfig{
+			c, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
 				BatchSize: 3,
 				Shuffle:   false,
 				Device:    dev,
@@ -135,45 +131,41 @@ func TestSimple(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			expectedBatches := []struct {
-				x [][]float64
-				y [][]float64
-			}{
-				{x: [][]float64{{0, 1}, {1, 2}, {2, 3}}, y: [][]float64{{1, 0}, {0, 1}, {1, 0}}},
-				{x: [][]float64{{3, 4}, {4, 5}}, y: [][]float64{{0, 1}, {1, 0}}},
+			if cnt := c.Count(); cnt != len(hs) {
+				t.Fatalf("expected batch generator's count value to be (%d): got (%d)", len(hs), cnt)
 			}
-			if count := batchgen.Count(); count != 2 {
-				t.Fatalf("expected batch generator's count value to be (2): got (%d)", count)
-			}
-
-			if !batchgen.HasNext() {
+			if !c.HasNext() {
 				t.Fatal("expected batch generator to have next batch")
 			}
-			for _, exp := range expectedBatches {
-				assertNextBatch(t, batchgen, exp.x, exp.y, dev)
+			for _, h := range hs {
+				assertNextBatch(t, c, h.x, h.y, dev)
 			}
-			if batchgen.HasNext() {
+			if c.HasNext() {
 				t.Fatal("expected batch generator not to have next batch")
 			}
 		})
 
 		t.Run("NewSimple(5 records, BatchSize=4, no shuffle) / iterating all 2 batches / Count=2, first batch of 4 and remainder of 1", func(t *testing.T) {
-			x := [][]float64{
+			ix := [][]float64{
 				{0, 1},
 				{1, 2},
 				{2, 3},
 				{3, 4},
 				{4, 5},
 			}
-			y := [][]float64{
+			iy := [][]float64{
 				{1, 0},
 				{0, 1},
 				{1, 0},
 				{0, 1},
 				{1, 0},
 			}
+			hs := []struct{ x, y [][]float64 }{
+				{x: [][]float64{{0, 1}, {1, 2}, {2, 3}, {3, 4}}, y: [][]float64{{1, 0}, {0, 1}, {1, 0}, {0, 1}}},
+				{x: [][]float64{{4, 5}}, y: [][]float64{{1, 0}}},
+			}
 
-			batchgen, err := batchgens.NewSimple(x, y, &batchgens.SimpleConfig{
+			c, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
 				BatchSize: 4,
 				Shuffle:   false,
 				Device:    dev,
@@ -182,45 +174,40 @@ func TestSimple(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			expectedBatches := []struct {
-				x [][]float64
-				y [][]float64
-			}{
-				{x: [][]float64{{0, 1}, {1, 2}, {2, 3}, {3, 4}}, y: [][]float64{{1, 0}, {0, 1}, {1, 0}, {0, 1}}},
-				{x: [][]float64{{4, 5}}, y: [][]float64{{1, 0}}},
+			if cnt := c.Count(); cnt != len(hs) {
+				t.Fatalf("expected batch generator's count value to be (%d): got (%d)", len(hs), cnt)
 			}
-			if count := batchgen.Count(); count != 2 {
-				t.Fatalf("expected batch generator's count value to be (2): got (%d)", count)
-			}
-
-			if !batchgen.HasNext() {
+			if !c.HasNext() {
 				t.Fatal("expected batch generator to have next batch")
 			}
-			for _, exp := range expectedBatches {
-				assertNextBatch(t, batchgen, exp.x, exp.y, dev)
+			for _, h := range hs {
+				assertNextBatch(t, c, h.x, h.y, dev)
 			}
-			if batchgen.HasNext() {
+			if c.HasNext() {
 				t.Fatal("expected batch generator not to have next batch")
 			}
 		})
 
 		t.Run("NewSimple(5 records, BatchSize=5, no shuffle) / iterating 1 batch / Count=1 and all 5 records returned in single batch", func(t *testing.T) {
-			x := [][]float64{
+			ix := [][]float64{
 				{0, 1},
 				{1, 2},
 				{2, 3},
 				{3, 4},
 				{4, 5},
 			}
-			y := [][]float64{
+			iy := [][]float64{
 				{1, 0},
 				{0, 1},
 				{1, 0},
 				{0, 1},
 				{1, 0},
 			}
+			hs := []struct{ x, y [][]float64 }{
+				{x: [][]float64{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}}, y: [][]float64{{1, 0}, {0, 1}, {1, 0}, {0, 1}, {1, 0}}},
+			}
 
-			batchgen, err := batchgens.NewSimple(x, y, &batchgens.SimpleConfig{
+			c, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
 				BatchSize: 5,
 				Shuffle:   false,
 				Device:    dev,
@@ -229,47 +216,40 @@ func TestSimple(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			expectedBatches := []struct {
-				x [][]float64
-				y [][]float64
-			}{
-				{
-					x: [][]float64{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}},
-					y: [][]float64{{1, 0}, {0, 1}, {1, 0}, {0, 1}, {1, 0}},
-				},
+			if cnt := c.Count(); cnt != len(hs) {
+				t.Fatalf("expected batch generator's count value to be (%d): got (%d)", len(hs), cnt)
 			}
-			if count := batchgen.Count(); count != 1 {
-				t.Fatalf("expected batch generator's count value to be (1): got (%d)", count)
-			}
-
-			if !batchgen.HasNext() {
+			if !c.HasNext() {
 				t.Fatal("expected batch generator to have next batch")
 			}
-			for _, exp := range expectedBatches {
-				assertNextBatch(t, batchgen, exp.x, exp.y, dev)
+			for _, h := range hs {
+				assertNextBatch(t, c, h.x, h.y, dev)
 			}
-			if batchgen.HasNext() {
+			if c.HasNext() {
 				t.Fatal("expected batch generator not to have next batch")
 			}
 		})
 
-		t.Run("NewSimple(5 records, BatchSize=6 exceeds data size, no shuffle) / iterating 1 batch / Count=1 and all 5 records returned as single batch", func(t *testing.T) {
-			x := [][]float64{
+		t.Run("NewSimple(5 records, BatchSize=6 exceeds data size, no shuffle) / iterating 1 batch / Count=1 and all 5 records returned in single batch", func(t *testing.T) {
+			ix := [][]float64{
 				{0, 1},
 				{1, 2},
 				{2, 3},
 				{3, 4},
 				{4, 5},
 			}
-			y := [][]float64{
+			iy := [][]float64{
 				{1, 0},
 				{0, 1},
 				{1, 0},
 				{0, 1},
 				{1, 0},
 			}
+			hs := []struct{ x, y [][]float64 }{
+				{x: [][]float64{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}}, y: [][]float64{{1, 0}, {0, 1}, {1, 0}, {0, 1}, {1, 0}}},
+			}
 
-			batchgen, err := batchgens.NewSimple(x, y, &batchgens.SimpleConfig{
+			c, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
 				BatchSize: 6,
 				Shuffle:   false,
 				Device:    dev,
@@ -278,26 +258,16 @@ func TestSimple(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			expectedBatches := []struct {
-				x [][]float64
-				y [][]float64
-			}{
-				{
-					x: [][]float64{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}},
-					y: [][]float64{{1, 0}, {0, 1}, {1, 0}, {0, 1}, {1, 0}},
-				},
+			if cnt := c.Count(); cnt != len(hs) {
+				t.Fatalf("expected batch generator's count value to be (%d): got (%d)", len(hs), cnt)
 			}
-			if count := batchgen.Count(); count != 1 {
-				t.Fatalf("expected batch generator's count value to be (1): got (%d)", count)
-			}
-
-			if !batchgen.HasNext() {
+			if !c.HasNext() {
 				t.Fatal("expected batch generator to have next batch")
 			}
-			for _, exp := range expectedBatches {
-				assertNextBatch(t, batchgen, exp.x, exp.y, dev)
+			for _, h := range hs {
+				assertNextBatch(t, c, h.x, h.y, dev)
 			}
-			if batchgen.HasNext() {
+			if c.HasNext() {
 				t.Fatal("expected batch generator not to have next batch")
 			}
 		})
@@ -472,33 +442,33 @@ func TestSimple(t *testing.T) {
 
 func assertNextBatch(
 	t *testing.T,
-	batchgen *batchgens.Simple,
-	expX [][]float64,
-	expY [][]float64,
+	c *batchgens.Simple,
+	hx [][]float64,
+	hy [][]float64,
 	dev tensor.Device,
 ) {
 	t.Helper()
 
-	actx, acty, err := batchgen.NextBatch()
+	ixt, iyt, err := c.NextBatch()
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	expx, err := tensor.Of(expX, &tensor.Config{Device: dev})
+	hxt, err := tensor.Of(hx, &tensor.Config{Device: dev})
 	if err != nil {
 		t.Fatal(err)
 	}
-	expy, err := tensor.Of(expY, &tensor.Config{Device: dev})
+	hyt, err := tensor.Of(hy, &tensor.Config{Device: dev})
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if eq, err := actx[0].Equals(expx); err != nil {
+	if eq, err := ixt[0].Equals(hxt); err != nil {
 		t.Fatal(err)
 	} else if !eq {
 		t.Fatal("expected tensors to be equal")
 	}
-	if eq, err := acty.Equals(expy); err != nil {
+	if eq, err := iyt.Equals(hyt); err != nil {
 		t.Fatal(err)
 	} else if !eq {
 		t.Fatal("expected tensors to be equal")

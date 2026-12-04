@@ -273,14 +273,14 @@ func TestSimple(t *testing.T) {
 		})
 
 		t.Run("NewSimple(5 records, BatchSize=5, shuffle=true) / NextBatch then Reset then NextBatch / HasNext returns true after Reset", func(t *testing.T) {
-			x := [][]float64{
+			ix := [][]float64{
 				{0, 1},
 				{1, 2},
 				{2, 3},
 				{3, 4},
 				{4, 5},
 			}
-			y := [][]float64{
+			iy := [][]float64{
 				{1, 0},
 				{0, 1},
 				{1, 0},
@@ -288,7 +288,7 @@ func TestSimple(t *testing.T) {
 				{1, 0},
 			}
 
-			batchgen, err := batchgens.NewSimple(x, y, &batchgens.SimpleConfig{
+			c, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
 				BatchSize: 5,
 				Shuffle:   true,
 				Device:    dev,
@@ -297,17 +297,19 @@ func TestSimple(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, _, err = batchgen.NextBatch(); err != nil {
+			if _, _, err = c.NextBatch(); err != nil {
 				t.Fatal(err)
-			} else if batchgen.HasNext() {
+			}
+			if c.HasNext() {
 				t.Fatal("expected batch generator not to have next batch")
 			}
 
-			batchgen.Reset()
+			c.Reset()
 
-			if !batchgen.HasNext() {
+			if !c.HasNext() {
 				t.Fatal("expected batch generator to have next batch")
-			} else if _, _, err = batchgen.NextBatch(); err != nil {
+			}
+			if _, _, err = c.NextBatch(); err != nil {
 				t.Fatal(err)
 			}
 		})

@@ -1,3 +1,9 @@
+// Package stream defines the topology of a neural network in a declarative manner:
+// the network is described by how its layers connect, not by how data is passed through them.
+// A Stream represents a node in the computational graph, which can be composed with other streams to define that topology.
+//
+// By design:
+//   - A custom layer joins the topology the same way a built-in one does: by wrapping its constructor with NewStreamFunc. See [FC] for an example.
 package stream
 
 import (

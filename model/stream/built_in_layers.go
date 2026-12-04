@@ -87,7 +87,7 @@ func Concat(conf *layers.ConcatConfig) StreamFunc {
 }
 
 // Dropout returns a Dropout layer,
-// which, if its input is gradient tracked, zeros each element with probability Rate
+// which, if its input is gradient-tracked, zeros each element with probability Rate
 // and multiplies the rest by 1 / (1 - Rate).
 // A nil conf selects the defaults.
 func Dropout(conf *layers.DropoutConfig) StreamFunc {
@@ -101,7 +101,7 @@ func Dropout(conf *layers.DropoutConfig) StreamFunc {
 // BatchNorm returns a BatchNorm layer,
 // which maps its input x to Gamma * (x - mean) / sqrt(var + Eps) + Beta,
 // where mean and var are computed separately for each element of the last dimension.
-// A gradient tracked x is normalized by its own statistics, an untracked one by the moving ones.
+// A gradient-tracked x is normalized by its own statistics, and an untracked one by the moving statistics.
 func BatchNorm(conf *layers.BatchNormConfig) StreamFunc {
 	initf := func() (contract.Layer, error) {
 		return layers.NewBatchNorm(conf)
@@ -110,9 +110,9 @@ func BatchNorm(conf *layers.BatchNormConfig) StreamFunc {
 	return NewStreamFunc(initf)
 }
 
-// FC returns a fully connected (dense) FC layer,
+// FC returns a fully connected (dense) layer,
 // which maps its input x of shape (batch, inputs) to y = x·W + b of shape (batch, Outputs).
-// For absent Initializers, Weight is initialized with XavierUniform and Bias with zeros.
+// If Initializers are absent, Weight is initialized with XavierUniform and Bias with zeros.
 func FC(conf *layers.FCConfig) StreamFunc {
 	initf := func() (contract.Layer, error) {
 		return layers.NewFC(conf)

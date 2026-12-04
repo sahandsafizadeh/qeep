@@ -12,7 +12,7 @@ func TestSimple(t *testing.T) {
 
 		// ============================== main functionalities ==============================
 
-		t.Run("NewSimple(5 records, BatchSize=1, no shuffle) / iterating all 5 batches / Count=5 and each record returned individually in order", func(t *testing.T) {
+		t.Run("NewSimple(5 records, BatchSize=1, no shuffle) | iterating all 5 batches | returns Count=5 and each record individually in order", func(t *testing.T) {
 			ix := [][]float64{
 				{0, 1},
 				{1, 2},
@@ -58,7 +58,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple(5 records, BatchSize=2, no shuffle) / iterating all 3 batches / Count=3, pairs of records with remainder of 1", func(t *testing.T) {
+		t.Run("NewSimple(5 records, BatchSize=2, no shuffle) | iterating all 3 batches | returns Count=3, pairs of records and remainder of 1", func(t *testing.T) {
 			ix := [][]float64{
 				{0, 1},
 				{1, 2},
@@ -102,7 +102,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple(5 records, BatchSize=3, no shuffle) / iterating all 2 batches / Count=2, first batch of 3 and remainder of 2", func(t *testing.T) {
+		t.Run("NewSimple(5 records, BatchSize=3, no shuffle) | iterating all 2 batches | returns Count=2, first batch of 3 and remainder of 2", func(t *testing.T) {
 			ix := [][]float64{
 				{0, 1},
 				{1, 2},
@@ -145,7 +145,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple(5 records, BatchSize=4, no shuffle) / iterating all 2 batches / Count=2, first batch of 4 and remainder of 1", func(t *testing.T) {
+		t.Run("NewSimple(5 records, BatchSize=4, no shuffle) | iterating all 2 batches | returns Count=2, first batch of 4 and remainder of 1", func(t *testing.T) {
 			ix := [][]float64{
 				{0, 1},
 				{1, 2},
@@ -188,7 +188,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple(5 records, BatchSize=5, no shuffle) / iterating 1 batch / Count=1 and all 5 records returned in single batch", func(t *testing.T) {
+		t.Run("NewSimple(5 records, BatchSize=5, no shuffle) | iterating 1 batch | returns Count=1 and all 5 records in single batch", func(t *testing.T) {
 			ix := [][]float64{
 				{0, 1},
 				{1, 2},
@@ -230,7 +230,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple(5 records, BatchSize=6 exceeds data size, no shuffle) / iterating 1 batch / Count=1 and all 5 records returned in single batch", func(t *testing.T) {
+		t.Run("NewSimple(5 records, BatchSize=6 exceeds data size, no shuffle) | iterating 1 batch | returns Count=1 and all 5 records in single batch", func(t *testing.T) {
 			ix := [][]float64{
 				{0, 1},
 				{1, 2},
@@ -272,7 +272,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple(5 records, BatchSize=5, shuffle=true) / NextBatch then Reset then NextBatch / HasNext returns true after Reset", func(t *testing.T) {
+		t.Run("NewSimple(5 records, BatchSize=5, shuffle=true) | NextBatch then Reset then NextBatch | returns HasNext=true and next batch after Reset", func(t *testing.T) {
 			ix := [][]float64{
 				{0, 1},
 				{1, 2},
@@ -314,7 +314,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple(5 records, BatchSize=5, default Device) / iterating 1 batch / Count=1 and all 5 records returned in single batch on CPU", func(t *testing.T) {
+		t.Run("NewSimple(5 records, BatchSize=5, default Device) | iterating 1 batch | returns all 5 records in single batch on CPU", func(t *testing.T) {
 			ix := [][]float64{
 				{0, 1},
 				{1, 2},
@@ -348,7 +348,7 @@ func TestSimple(t *testing.T) {
 
 		// ============================== side effects ==============================
 
-		t.Run("NewSimple(5 records, conf{BatchSize=2}) / conf.BatchSize=5 then iterating all 3 batches / returns same batches as before config change", func(t *testing.T) {
+		t.Run("NewSimple(5 records, conf{BatchSize=2}) | conf.BatchSize=5 then iterating all 3 batches | returns same batches as before config change", func(t *testing.T) {
 			ix := [][]float64{
 				{0, 1},
 				{1, 2},
@@ -396,7 +396,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple(5 records, conf{Shuffle=false}) / conf.Shuffle=true then Reset and iterating all 5 batches / returns records in original order", func(t *testing.T) {
+		t.Run("NewSimple(5 records, conf{Shuffle=false}) | conf.Shuffle=true then Reset and iterating all 5 batches | returns records in original order", func(t *testing.T) {
 			ix := [][]float64{
 				{0, 1},
 				{1, 2},
@@ -447,7 +447,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple(5 records, BatchSize=1) / first, middle and last records of x changed then iterating all 5 batches / returns original records", func(t *testing.T) {
+		t.Run("NewSimple(5 records, BatchSize=1) | first, middle and last records of x changed then iterating all 5 batches | returns original records", func(t *testing.T) {
 			ix := [][]float64{
 				{0, 1},
 				{1, 2},
@@ -499,7 +499,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple(5 records, BatchSize=1) / first, middle and last records of y changed then iterating all 5 batches / returns original records", func(t *testing.T) {
+		t.Run("NewSimple(5 records, BatchSize=1) | first, middle and last records of y changed then iterating all 5 batches | returns original records", func(t *testing.T) {
 			ix := [][]float64{
 				{0, 1},
 				{1, 2},
@@ -553,7 +553,7 @@ func TestSimple(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
-		t.Run("NewSimple(2^20 records, BatchSize=2^16, no shuffle) / iterating all 16 batches / Count=16 and each batch returned in order", func(t *testing.T) {
+		t.Run("NewSimple(2^20 records, BatchSize=2^16, no shuffle) | iterating all 16 batches | returns each of 16 batches in order", func(t *testing.T) {
 			const (
 				n = 1 << 20
 				b = 1 << 16
@@ -585,7 +585,7 @@ func TestSimple(t *testing.T) {
 
 		// ============================== validations ==============================
 
-		t.Run("NewSimple with nil config / returns error: config not to be nil", func(t *testing.T) {
+		t.Run("NewSimple with nil config | returns error: config not to be nil", func(t *testing.T) {
 			ix := [][]float64{
 				{1},
 			}
@@ -601,7 +601,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple with BatchSize=0 / returns error: BatchSize not positive", func(t *testing.T) {
+		t.Run("NewSimple with BatchSize=0 | returns error: BatchSize not positive", func(t *testing.T) {
 			ix := [][]float64{
 				{1},
 			}
@@ -617,7 +617,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple with BatchSize=-1 / returns error: BatchSize not positive", func(t *testing.T) {
+		t.Run("NewSimple with BatchSize=-1 | returns error: BatchSize not positive", func(t *testing.T) {
 			ix := [][]float64{
 				{1},
 			}
@@ -633,7 +633,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple with empty x / returns error: x and y must have at least one record along dimension 0", func(t *testing.T) {
+		t.Run("NewSimple with empty x | returns error: x and y must have at least one record along dimension 0", func(t *testing.T) {
 			ix := [][]float64{}
 			iy := [][]float64{
 				{0},
@@ -647,7 +647,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple with empty y / returns error: x and y must have at least one record along dimension 0", func(t *testing.T) {
+		t.Run("NewSimple with empty y | returns error: x and y must have at least one record along dimension 0", func(t *testing.T) {
 			ix := [][]float64{
 				{1},
 			}
@@ -661,7 +661,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple with x having 2 records and y having 1 / returns error: record count mismatch along dimension 0", func(t *testing.T) {
+		t.Run("NewSimple with x having 2 records and y having 1 | returns error: record count mismatch along dimension 0", func(t *testing.T) {
 			ix := [][]float64{
 				{1},
 				{1},
@@ -678,7 +678,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple with x having empty row at position 1 / returns error: no records along dimension 1 at that position", func(t *testing.T) {
+		t.Run("NewSimple with x having empty row at position 1 | returns error: no records along dimension 1 at that position", func(t *testing.T) {
 			ix := [][]float64{
 				{1},
 				{},
@@ -696,7 +696,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple with y having empty row at position 0 / returns error: no records along dimension 1 at that position", func(t *testing.T) {
+		t.Run("NewSimple with y having empty row at position 0 | returns error: no records along dimension 1 at that position", func(t *testing.T) {
 			ix := [][]float64{
 				{1},
 				{1},
@@ -714,7 +714,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple with x rows of inconsistent length / returns error: x rows must have equal length along dimension 1", func(t *testing.T) {
+		t.Run("NewSimple with x rows of inconsistent length | returns error: x rows must have equal length along dimension 1", func(t *testing.T) {
 			ix := [][]float64{
 				{1},
 				{1},
@@ -734,7 +734,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple with y rows of inconsistent length / returns error: y rows must have equal length along dimension 1", func(t *testing.T) {
+		t.Run("NewSimple with y rows of inconsistent length | returns error: y rows must have equal length along dimension 1", func(t *testing.T) {
 			ix := [][]float64{
 				{1},
 				{1},
@@ -754,7 +754,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple batchgen after exhaustion / NextBatch() / returns error: next batch does not exist", func(t *testing.T) {
+		t.Run("NewSimple batchgen after exhaustion | NextBatch() | returns error: next batch does not exist", func(t *testing.T) {
 			ix := [][]float64{
 				{1},
 			}
@@ -783,7 +783,7 @@ func TestSimple(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSimple batchgen with invalid device / NextBatch() / returns error: invalid input device", func(t *testing.T) {
+		t.Run("NewSimple batchgen with invalid device | NextBatch() | returns error: invalid input device", func(t *testing.T) {
 			ix := [][]float64{
 				{1},
 			}
@@ -812,7 +812,7 @@ func TestSimple(t *testing.T) {
 
 		// ============================== side effects ==============================
 
-		t.Run("NewSimple(5 records, conf{Device: d1}) / conf.Device=d2 then iterating all 5 batches / returns batches on d1", func(t *testing.T) {
+		t.Run("NewSimple(5 records, conf{Device: d1}) | conf.Device=d2 then iterating all 5 batches | returns batches on d1", func(t *testing.T) {
 			ix := [][]float64{
 				{0, 1},
 				{1, 2},

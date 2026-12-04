@@ -553,6 +553,36 @@ func TestSimple(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
+		t.Run("NewSimple(2^20 records, BatchSize=2^16, no shuffle) / iterating all 16 batches / Count=16 and each batch returned in order", func(t *testing.T) {
+			const (
+				n = 1 << 20
+				b = 1 << 16
+			)
+
+			ix := make([][]float64, n)
+			iy := make([][]float64, n)
+			for i := range n {
+				ix[i] = []float64{float64(i)}
+				iy[i] = []float64{float64(n - i)}
+			}
+
+			c, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
+				BatchSize: b,
+				Shuffle:   false,
+				Device:    dev,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			for from := 0; from < n; from += b {
+				if !c.HasNext() {
+					t.Fatal("expected batch generator to have next batch")
+				}
+				assertNextBatch(t, c, ix[from:from+b], iy[from:from+b], dev)
+			}
+		})
+
 		// ============================== validations ==============================
 
 		t.Run("NewSimple with nil config / returns error: config not to be nil", func(t *testing.T) {

@@ -539,9 +539,9 @@ func TestSimple(t *testing.T) {
 			}
 
 			c, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
-					BatchSize: 1,
-					Shuffle:   true,
-				})
+				BatchSize: 1,
+				Shuffle:   true,
+			})
 			if err != nil {
 				t.Fatal(err)
 			}

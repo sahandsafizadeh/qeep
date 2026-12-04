@@ -7,7 +7,6 @@ import (
 	"github.com/sahandsafizadeh/qeep/tensor"
 )
 
-// Simple is a batch generator that yields (x, y) batches from in-memory slices [][]float64.
 type Simple struct {
 	x         [][]float64
 	y         [][]float64
@@ -24,6 +23,7 @@ type SimpleConfig struct {
 	Device    tensor.Device
 }
 
+// Simple is a batch generator that yields (x, y) batches from in-memory slices [][]float64.
 func NewSimple(x [][]float64, y [][]float64, conf *SimpleConfig) (bg *Simple, err error) {
 	conf, err = toValidSimpleConfig(conf)
 	if err != nil {

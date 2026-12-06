@@ -18,9 +18,9 @@ import (
 func TestModel(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== forward pass ==============================
+		// ============================== main functionalities ==============================
 
-		t.Run("simple chain / Predict / returns input unchanged", func(t *testing.T) {
+		t.Run("simple ReLU chain | Predict | returns input unchanged", func(t *testing.T) {
 			// ----- given -----
 			input := stream.Input()
 			p := stream.Relu()(input)
@@ -38,25 +38,25 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := m.Predict([]tensor.Tensor{x})
+			y, err := m.Predict([]tensor.Tensor{x})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- then -----
-			exp, err := tensor.Of([][]float64{{1.}, {2.}, {3.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{1.}, {2.}, {3.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("symmetric diamond: equal-depth branches merged with Add / Predict / returns 2x", func(t *testing.T) {
+		t.Run("symmetric diamond: equal-depth branches merged with Add | Predict | returns 2x", func(t *testing.T) {
 			// ----- given -----
 			input := stream.Input()
 			p1 := stream.Relu()(input)
@@ -74,25 +74,25 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := m.Predict([]tensor.Tensor{x})
+			y, err := m.Predict([]tensor.Tensor{x})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- then -----
-			exp, err := tensor.Of([][]float64{{2.}, {4.}, {6.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{2.}, {4.}, {6.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("asymmetric diamond: unequal-depth branches merged with Add / Predict / returns 2x", func(t *testing.T) {
+		t.Run("asymmetric diamond: unequal-depth branches merged with Add | Predict | returns 2x", func(t *testing.T) {
 			// ----- given -----
 			input := stream.Input()
 			p1 := stream.Relu()(input)
@@ -111,25 +111,25 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := m.Predict([]tensor.Tensor{x})
+			y, err := m.Predict([]tensor.Tensor{x})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- then -----
-			exp, err := tensor.Of([][]float64{{2.}, {4.}, {6.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{2.}, {4.}, {6.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("residual/skip connection over a non-leaf / Predict / returns 2x", func(t *testing.T) {
+		t.Run("residual/skip connection over a non-leaf | Predict | returns 2x", func(t *testing.T) {
 			// ----- given -----
 			input := stream.Input()
 			p := stream.Relu()(input)
@@ -148,25 +148,25 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := m.Predict([]tensor.Tensor{x})
+			y, err := m.Predict([]tensor.Tensor{x})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- then -----
-			exp, err := tensor.Of([][]float64{{2.}, {4.}, {6.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{2.}, {4.}, {6.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("3-way merge with unequal depths via Concat / Predict / returns x repeated across columns", func(t *testing.T) {
+		t.Run("3-way merge with unequal depths via Concat | Predict | returns x repeated across columns", func(t *testing.T) {
 			// ----- given -----
 			input := stream.Input()
 			p1 := stream.Relu()(input)
@@ -188,13 +188,13 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := m.Predict([]tensor.Tensor{x})
+			y, err := m.Predict([]tensor.Tensor{x})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- then -----
-			exp, err := tensor.Of([][]float64{
+			h, err := tensor.Of([][]float64{
 				{1., 1., 1.},
 				{2., 2., 2.},
 				{3., 3., 3.},
@@ -203,14 +203,14 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("nested merges at two depths / Predict / returns 3x", func(t *testing.T) {
+		t.Run("nested merges at two depths | Predict | returns 3x", func(t *testing.T) {
 			// ----- given -----
 			input := stream.Input()
 			p1 := stream.Relu()(input)
@@ -230,25 +230,25 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := m.Predict([]tensor.Tensor{x})
+			y, err := m.Predict([]tensor.Tensor{x})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- then -----
-			exp, err := tensor.Of([][]float64{{3.}, {6.}, {9.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{3.}, {6.}, {9.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("long pending chain before a shared merge / Predict / returns 2x", func(t *testing.T) {
+		t.Run("long pending chain before a shared merge | Predict | returns 2x", func(t *testing.T) {
 			// ----- given -----
 			input := stream.Input()
 			p1 := stream.Relu()(input)
@@ -269,25 +269,25 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := m.Predict([]tensor.Tensor{x})
+			y, err := m.Predict([]tensor.Tensor{x})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- then -----
-			exp, err := tensor.Of([][]float64{{2.}, {4.}, {6.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{2.}, {4.}, {6.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("multi-input model merge with unequal branches / Predict / returns x1+x2", func(t *testing.T) {
+		t.Run("multi-input model merging unequal-depth branches | Predict | returns x1+x2", func(t *testing.T) {
 			// ----- given -----
 			input1 := stream.Input()
 			input2 := stream.Input()
@@ -311,25 +311,25 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := m.Predict([]tensor.Tensor{x1, x2})
+			y, err := m.Predict([]tensor.Tensor{x1, x2})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- then -----
-			exp, err := tensor.Of([][]float64{{5.}, {7.}, {9.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{5.}, {7.}, {9.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("output past an asymmetric merge / Predict / returns 2x", func(t *testing.T) {
+		t.Run("output layer past an asymmetric merge | Predict | returns 2x", func(t *testing.T) {
 			// ----- given -----
 			input := stream.Input()
 			p1 := stream.Relu()(input)
@@ -349,50 +349,47 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := m.Predict([]tensor.Tensor{x})
+			y, err := m.Predict([]tensor.Tensor{x})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- then -----
-			exp, err := tensor.Of([][]float64{{2.}, {4.}, {6.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{2.}, {4.}, {6.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		// ============================== main paths ==============================
-
-		t.Run("ReLU model with W=-2 B=-1 / Predict before Fit / returns [3, 1, 0, 0]", func(t *testing.T) {
+		t.Run("FC+ReLU model with W=-2 B=-1 | Predict | returns [3, 1, 0, 0]", func(t *testing.T) {
 			// ----- given -----
-			wInitializer := initializers.NewFull(&initializers.FullConfig{Value: -2.})
-			bInitializer := initializers.NewFull(&initializers.FullConfig{Value: -1.})
-
 			input := stream.Input()
 			hidden := stream.FC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
-					"Weight": wInitializer,
-					"Bias":   bInitializer,
+					"Weight": initializers.NewFull(&initializers.FullConfig{Value: -2.}),
+					"Bias":   initializers.NewFull(&initializers.FullConfig{Value: -1.}),
 				},
 				Device: dev,
 			})(input)
 			output := stream.Relu()(hidden)
 
-			optimizer, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 0.5})
+			loss := losses.NewMSE()
+
+			optim, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 0.5})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			m, err := model.NewModel(input, output, &model.ModelConfig{
-				Loss:      losses.NewMSE(),
-				Optimizer: optimizer,
+				Loss:      loss,
+				Optimizer: optim,
 			})
 			if err != nil {
 				t.Fatal(err)
@@ -404,58 +401,57 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := m.Predict([]tensor.Tensor{x})
+			y, err := m.Predict([]tensor.Tensor{x})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- then -----
-			exp, err := tensor.Of([][]float64{{3.}, {1.}, {0.}, {0.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{3.}, {1.}, {0.}, {0.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("ReLU model with W=-2 B=-1 after Fit for 2 epochs / Predict / returns [0, 0, 0, 2]", func(t *testing.T) {
+		t.Run("FC+ReLU model with W=-2 B=-1 | Fit for 2 epochs then Predict | returns [0, 0, 0, 2]", func(t *testing.T) {
 			// ----- given -----
-			wInitializer := initializers.NewFull(&initializers.FullConfig{Value: -2.})
-			bInitializer := initializers.NewFull(&initializers.FullConfig{Value: -1.})
-
 			input := stream.Input()
 			hidden := stream.FC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
-					"Weight": wInitializer,
-					"Bias":   bInitializer,
+					"Weight": initializers.NewFull(&initializers.FullConfig{Value: -2.}),
+					"Bias":   initializers.NewFull(&initializers.FullConfig{Value: -1.}),
 				},
 				Device: dev,
 			})(input)
 			output := stream.Relu()(hidden)
 
-			optimizer, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 0.5})
+			loss := losses.NewMSE()
+
+			optim, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 0.5})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			m, err := model.NewModel(input, output, &model.ModelConfig{
-				Loss:      losses.NewMSE(),
-				Optimizer: optimizer,
+				Loss:      loss,
+				Optimizer: optim,
 			})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- when -----
-			x := [][]float64{{-2.}, {-1.}, {1.}, {2.}}
-			y := [][]float64{{0.}, {0.}, {1.}, {2.}}
+			ix := [][]float64{{-2.}, {-1.}, {1.}, {2.}}
+			iy := [][]float64{{0.}, {0.}, {1.}, {2.}}
 
-			batchGen, err := batchgens.NewSimple(x, y, &batchgens.SimpleConfig{
+			bg, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
 				BatchSize: 2,
 				Device:    dev,
 			})
@@ -463,79 +459,77 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			err = m.Fit(batchGen, batchGen, &model.FitConfig{Epochs: 2})
+			err = m.Fit(bg, bg, &model.FitConfig{Epochs: 2})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			xt, err := tensor.Of(x, &tensor.Config{Device: dev})
+			x, err := tensor.Of(ix, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			act, err := m.Predict([]tensor.Tensor{xt})
+			y, err := m.Predict([]tensor.Tensor{x})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- then -----
-			exp, err := tensor.Of([][]float64{{0.}, {0.}, {0.}, {2.}}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([][]float64{{0.}, {0.}, {0.}, {2.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("ReLU model with W=-2 B=-1 / Eval / cumulative MSE goes 3.75", func(t *testing.T) {
+		t.Run("FC+ReLU model with W=-2 B=-1 | Eval with MSE metric | returns cumulative MSE 3.75", func(t *testing.T) {
 			// ----- given -----
-			wInitializer := initializers.NewFull(&initializers.FullConfig{Value: -2.})
-			bInitializer := initializers.NewFull(&initializers.FullConfig{Value: -1.})
-
 			input := stream.Input()
 			hidden := stream.FC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
-					"Weight": wInitializer,
-					"Bias":   bInitializer,
+					"Weight": initializers.NewFull(&initializers.FullConfig{Value: -2.}),
+					"Bias":   initializers.NewFull(&initializers.FullConfig{Value: -1.}),
 				},
 				Device: dev,
 			})(input)
 			output := stream.Relu()(hidden)
 
-			optimizer, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 0.5})
+			loss := losses.NewMSE()
+
+			optim, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 0.5})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			m, err := model.NewModel(input, output, &model.ModelConfig{
-				Loss:      losses.NewMSE(),
-				Optimizer: optimizer,
+				Loss:      loss,
+				Optimizer: optim,
 			})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- when -----
-			x := [][]float64{{-2.}, {-1.}, {1.}, {2.}}
-			y := [][]float64{{0.}, {0.}, {1.}, {2.}}
-			evalMetrics := map[string]model.Metric{
+			ix := [][]float64{{-2.}, {-1.}, {1.}, {2.}}
+			iy := [][]float64{{0.}, {0.}, {1.}, {2.}}
+
+			bg, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
+				BatchSize: 2,
+				Device:    dev,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			result, err := m.Eval(bg, map[string]model.Metric{
 				"MSE": metrics.NewMSE(),
-			}
-
-			batchGen, err := batchgens.NewSimple(x, y, &batchgens.SimpleConfig{
-				BatchSize: 2,
-				Device:    dev,
 			})
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			result, err := m.Eval(batchGen, evalMetrics)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -546,43 +540,39 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("ReLU model with W=-2 B=-1 / Eval after Fit / cumulative MSE goes 0.25", func(t *testing.T) {
+		t.Run("FC+ReLU model with W=-2 B=-1 | Fit for 2 epochs then Eval with MSE metric | returns cumulative MSE 0.25", func(t *testing.T) {
 			// ----- given -----
-			wInitializer := initializers.NewFull(&initializers.FullConfig{Value: -2.})
-			bInitializer := initializers.NewFull(&initializers.FullConfig{Value: -1.})
-
 			input := stream.Input()
 			hidden := stream.FC(&layers.FCConfig{
 				Outputs: 1,
 				Initializers: map[string]layers.Initializer{
-					"Weight": wInitializer,
-					"Bias":   bInitializer,
+					"Weight": initializers.NewFull(&initializers.FullConfig{Value: -2.}),
+					"Bias":   initializers.NewFull(&initializers.FullConfig{Value: -1.}),
 				},
 				Device: dev,
 			})(input)
 			output := stream.Relu()(hidden)
 
-			optimizer, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 0.5})
+			loss := losses.NewMSE()
+
+			optim, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 0.5})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			m, err := model.NewModel(input, output, &model.ModelConfig{
-				Loss:      losses.NewMSE(),
-				Optimizer: optimizer,
+				Loss:      loss,
+				Optimizer: optim,
 			})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- when -----
-			x := [][]float64{{-2.}, {-1.}, {1.}, {2.}}
-			y := [][]float64{{0.}, {0.}, {1.}, {2.}}
-			evalMetrics := map[string]model.Metric{
-				"MSE": metrics.NewMSE(),
-			}
+			ix := [][]float64{{-2.}, {-1.}, {1.}, {2.}}
+			iy := [][]float64{{0.}, {0.}, {1.}, {2.}}
 
-			batchGen, err := batchgens.NewSimple(x, y, &batchgens.SimpleConfig{
+			bg, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
 				BatchSize: 2,
 				Device:    dev,
 			})
@@ -590,12 +580,14 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			err = m.Fit(batchGen, batchGen, &model.FitConfig{Epochs: 2})
+			err = m.Fit(bg, bg, &model.FitConfig{Epochs: 2})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			result, err := m.Eval(batchGen, evalMetrics)
+			result, err := m.Eval(bg, map[string]model.Metric{
+				"MSE": metrics.NewMSE(),
+			})
 			if err != nil {
 				t.Fatal(err)
 			}

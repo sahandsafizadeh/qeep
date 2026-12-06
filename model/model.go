@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/sahandsafizadeh/qeep/component/layers"
+	"github.com/sahandsafizadeh/qeep/internal/queue"
 	"github.com/sahandsafizadeh/qeep/model/internal/contract"
 	"github.com/sahandsafizadeh/qeep/model/internal/logger"
 	"github.com/sahandsafizadeh/qeep/model/internal/node"
@@ -11,12 +12,50 @@ import (
 	"github.com/sahandsafizadeh/qeep/tensor"
 )
 
-// NewModel builds a Model with a single input stream, the given output stream, and config.
+// Layer is a building block of a neural network, which transforms tensors passed through it.
+type Layer = contract.Layer
+
+// WeightedLayer is a Layer that exposes its weights, trainable or not.
+type WeightedLayer = contract.WeightedLayer
+
+// Loss measures prediction error on a batch, which is backpropagated to train the model.
+type Loss = contract.Loss
+
+// Metric scores predictions across batches, which is used for performance validation.
+type Metric = contract.Metric
+
+// Optimizer updates a weight in place using its gradient.
+type Optimizer = contract.Optimizer
+
+// BatchGenerator yields batches of inputs and targets.
+type BatchGenerator = contract.BatchGenerator
+
+// Model is a neural network defined by a topology of streams, which can be trained, evaluated, and used for prediction.
+type Model struct {
+	inputs    []*node.Node
+	output    *node.Node
+	loss      Loss
+	optimizer Optimizer
+}
+
+type ModelConfig struct {
+	Loss      Loss
+	Optimizer Optimizer
+}
+
+type FitConfig struct {
+	Epochs  int
+	Metrics map[string]Metric
+}
+
+// NewModel returns a single-input [Model].
+// conf supplies the Loss and Optimizer used for training.
 func NewModel(input *stream.Stream, output *stream.Stream, conf *ModelConfig) (m *Model, err error) {
 	return NewMultiInputModel([]*stream.Stream{input}, output, conf)
 }
 
-// NewMultiInputModel builds a Model with one or more input streams, the given output stream, and config.
+// NewMultiInputModel returns a [Model] with one or more inputs.
+// conf supplies the Loss and Optimizer used for training.
 func NewMultiInputModel(inputs []*stream.Stream, output *stream.Stream, conf *ModelConfig) (m *Model, err error) {
 	m, err = newMultiInputModel(inputs, output, conf)
 	if err != nil {

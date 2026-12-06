@@ -65,6 +65,48 @@ func NewMultiInputModel(inputs []*stream.Stream, output *stream.Stream, conf *Mo
 	return m, nil
 }
 
+// Predict runs a forward pass without gradient tracking and returns the model output.
+func (m *Model) Predict(xs []tensor.Tensor) (yp tensor.Tensor, err error) {
+	yp, err = m.predict(xs)
+	if err != nil {
+		return yp, fmt.Errorf("Predict operation failed: %w", err)
+	}
+
+	return yp, nil
+}
+
+// Eval runs a forward pass without gradient tracking over all batches from batchGen and aggregates the given metrics.
+func (m *Model) Eval(batchGen BatchGenerator, metrics map[string]Metric) (result map[string]float64, err error) {
+	result, err = m.eval(batchGen, metrics)
+	if err != nil {
+		return result, fmt.Errorf("Eval operation failed: %w", err)
+	}
+
+	return result, nil
+}
+
+// Fit trains the model for conf.Epochs using trainBatchGen.
+// If validBatchGen is given, conf.Metrics are evaluated on it after each epoch.
+func (m *Model) Fit(
+	trainBatchGen BatchGenerator,
+	validBatchGen BatchGenerator,
+	conf *FitConfig,
+) (err error) {
+	err = m.validateFitConfig(conf)
+	if err != nil {
+		return fmt.Errorf("Fit config data validation failed: %w", err)
+	}
+
+	err = m.fit(trainBatchGen, validBatchGen, conf)
+	if err != nil {
+		return fmt.Errorf("Fit operation failed: %w", err)
+	}
+
+	return nil
+}
+
+/* ----- implementation ----- */
+
 func newMultiInputModel(inputs []*stream.Stream, output *stream.Stream, conf *ModelConfig) (m *Model, err error) {
 	err = validateModelConfig(conf)
 	if err != nil {
@@ -91,16 +133,6 @@ func newMultiInputModel(inputs []*stream.Stream, output *stream.Stream, conf *Mo
 	}, nil
 }
 
-// Predict runs a forward pass without gradient tracking and returns the model output.
-func (m *Model) Predict(xs []tensor.Tensor) (yp tensor.Tensor, err error) {
-	yp, err = m.predict(xs)
-	if err != nil {
-		return yp, fmt.Errorf("Predict operation failed: %w", err)
-	}
-
-	return yp, nil
-}
-
 func (m *Model) predict(xs []tensor.Tensor) (yp tensor.Tensor, err error) {
 	err = m.disableGrad()
 	if err != nil {
@@ -110,24 +142,14 @@ func (m *Model) predict(xs []tensor.Tensor) (yp tensor.Tensor, err error) {
 	return m.feed(xs)
 }
 
-// Eval runs Predict over all batches from batchGen and aggregates the given metrics.
-func (m *Model) Eval(batchGen contract.BatchGenerator, metrics map[string]contract.Metric) (result map[string]float64, err error) {
-	result, err = m.eval(batchGen, metrics)
-	if err != nil {
-		return result, fmt.Errorf("Eval operation failed: %w", err)
-	}
-
-	return result, nil
-}
-
-func (m *Model) eval(batchGen contract.BatchGenerator, metrics map[string]contract.Metric) (result map[string]float64, err error) {
+func (m *Model) eval(batchGen BatchGenerator, metrics map[string]Metric) (result map[string]float64, err error) {
 	for batchGen.Reset(); batchGen.HasNext(); {
 		xs, yt, err := batchGen.NextBatch()
 		if err != nil {
 			return result, err
 		}
 
-		yp, err := m.Predict(xs)
+		yp, err := m.predict(xs)
 		if err != nil {
 			return result, err
 		}
@@ -148,28 +170,9 @@ func (m *Model) eval(batchGen contract.BatchGenerator, metrics map[string]contra
 	return result, nil
 }
 
-// Fit trains the model for conf.Epochs using trainBatchGen, optionally evaluating on validBatchGen each epoch.
-func (m *Model) Fit(
-	trainBatchGen contract.BatchGenerator,
-	validBatchGen contract.BatchGenerator,
-	conf *FitConfig,
-) (err error) {
-	err = m.validateFitConfig(conf)
-	if err != nil {
-		return fmt.Errorf("Fit config data validation failed: %w", err)
-	}
-
-	err = m.fit(trainBatchGen, validBatchGen, conf)
-	if err != nil {
-		return fmt.Errorf("Fit operation failed: %w", err)
-	}
-
-	return nil
-}
-
 func (m *Model) fit(
-	trainBatchGen contract.BatchGenerator,
-	validBatchGen contract.BatchGenerator,
+	trainBatchGen BatchGenerator,
+	validBatchGen BatchGenerator,
 	conf *FitConfig,
 ) (err error) {
 	epochLogger, err := logger.NewEpochLogger(conf.Epochs, trainBatchGen.Count())

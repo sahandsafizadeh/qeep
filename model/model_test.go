@@ -839,7 +839,7 @@ func TestModel(t *testing.T) {
 
 		// ============================== validations ==============================
 
-		t.Run("NewMultiInputModel with nil config / returns error: config not to be nil", func(t *testing.T) {
+		t.Run("NewMultiInputModel(nil config) | returns error: config not to be nil", func(t *testing.T) {
 			var (
 				conf   *model.ModelConfig = nil
 				input  *stream.Stream     = nil
@@ -855,7 +855,7 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("NewMultiInputModel with no input streams / returns error: at least one input stream", func(t *testing.T) {
+		t.Run("NewMultiInputModel(no input streams) | returns error: expected at least one input stream", func(t *testing.T) {
 			var (
 				conf                    = new(model.ModelConfig)
 				output *stream.Stream   = nil
@@ -870,7 +870,7 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("NewMultiInputModel with nil input stream at position 0 / returns error: input stream at 0 not to be nil", func(t *testing.T) {
+		t.Run("NewMultiInputModel(nil input stream at 0) | returns error: input stream at 0 not to be nil", func(t *testing.T) {
 			var (
 				conf                  = new(model.ModelConfig)
 				input  *stream.Stream = nil
@@ -886,7 +886,7 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("NewMultiInputModel with uninitialized input stream at position 0 / returns error: input at 0 not properly initialized", func(t *testing.T) {
+		t.Run("NewMultiInputModel(uninitialized input stream at 0) | returns error: input stream at 0 not properly initialized", func(t *testing.T) {
 			var (
 				conf                  = new(model.ModelConfig)
 				input                 = new(stream.Stream)
@@ -902,7 +902,7 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("NewMultiInputModel with non-Input type layer at position 0 / returns error: input at 0 must contain Input layer type", func(t *testing.T) {
+		t.Run("NewMultiInputModel(non-Input layer stream at 0) | returns error: input stream at 0 must contain Input layer", func(t *testing.T) {
 			var (
 				conf                  = new(model.ModelConfig)
 				input                 = stream.Tanh()()
@@ -918,7 +918,7 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("NewMultiInputModel with nil output stream / returns error: output stream not to be nil", func(t *testing.T) {
+		t.Run("NewMultiInputModel(nil output stream) | returns error: output stream not to be nil", func(t *testing.T) {
 			var (
 				conf                  = new(model.ModelConfig)
 				input                 = stream.Input()
@@ -934,7 +934,7 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("NewMultiInputModel with uninitialized output stream / returns error: output stream not properly initialized", func(t *testing.T) {
+		t.Run("NewMultiInputModel(uninitialized output stream) | returns error: output stream not properly initialized", func(t *testing.T) {
 			var (
 				conf   = new(model.ModelConfig)
 				input  = stream.Input()
@@ -950,13 +950,11 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("NewMultiInputModel with Softmax Dim=-1 / returns error: Softmax Dim not to be negative", func(t *testing.T) {
+		t.Run("NewMultiInputModel(output with Softmax Dim=-1) | returns error: Softmax Dim not to be negative", func(t *testing.T) {
 			var (
 				conf   = new(model.ModelConfig)
 				input  = stream.Input()
-				output = stream.Softmax(&activations.SoftmaxConfig{
-					Dim: -1,
-				})(input)
+				output = stream.Softmax(&activations.SoftmaxConfig{Dim: -1})(input)
 				inputs = []*stream.Stream{input}
 			)
 
@@ -968,9 +966,10 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("Fit with nil config / returns error: Fit config not to be nil", func(t *testing.T) {
+		t.Run("initialized model | Fit(nil config) | returns error: Fit config not to be nil", func(t *testing.T) {
 			input := stream.Input()
 			output := stream.Softmax(&activations.SoftmaxConfig{Dim: 1})(input)
+
 			m, err := model.NewMultiInputModel([]*stream.Stream{input}, output, new(model.ModelConfig))
 			if err != nil {
 				t.Fatal(err)
@@ -984,9 +983,10 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("Fit with 0 epochs / returns error: Epochs to be positive", func(t *testing.T) {
+		t.Run("initialized model | Fit(Epochs=0) | returns error: Epochs to be positive", func(t *testing.T) {
 			input := stream.Input()
 			output := stream.Softmax(&activations.SoftmaxConfig{Dim: 1})(input)
+
 			m, err := model.NewMultiInputModel([]*stream.Stream{input}, output, new(model.ModelConfig))
 			if err != nil {
 				t.Fatal(err)
@@ -1000,9 +1000,10 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("Predict with 2 inputs for 1-input model / returns error: expected exactly 1 input tensor", func(t *testing.T) {
+		t.Run("1-input model | Predict with 2 inputs | returns error: expected exactly 1 input tensor", func(t *testing.T) {
 			input := stream.Input()
 			output := stream.Softmax(&activations.SoftmaxConfig{Dim: 1})(input)
+
 			m, err := model.NewMultiInputModel([]*stream.Stream{input}, output, new(model.ModelConfig))
 			if err != nil {
 				t.Fatal(err)

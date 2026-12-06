@@ -837,6 +837,157 @@ func TestModel(t *testing.T) {
 			}
 		})
 
+		// ============================== extra functionalities ==============================
+
+		// ============================== side effects ==============================
+
+		t.Run("NewModel(conf{Loss: MSE}) | conf.Loss = BCE then Fit for 2 epochs and Predict | returns same output as before config change", func(t *testing.T) {
+			// ----- given -----
+			input := stream.Input()
+			hidden := stream.FC(&layers.FCConfig{
+				Outputs: 1,
+				Initializers: map[string]layers.Initializer{
+					"Weight": initializers.NewFull(&initializers.FullConfig{Value: -2.}),
+					"Bias":   initializers.NewFull(&initializers.FullConfig{Value: -1.}),
+				},
+				Device: dev,
+			})(input)
+			output := stream.Relu()(hidden)
+
+			loss := losses.NewMSE()
+
+			optim, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 0.5})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf := &model.ModelConfig{
+				Loss:      loss,
+				Optimizer: optim,
+			}
+
+			m, err := model.NewModel(input, output, conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Loss = losses.NewBCE()
+
+			// ----- when -----
+			ix := [][]float64{{-2.}, {-1.}, {1.}, {2.}}
+			iy := [][]float64{{0.}, {0.}, {1.}, {2.}}
+
+			bg, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
+				BatchSize: 2,
+				Device:    dev,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = m.Fit(bg, bg, &model.FitConfig{Epochs: 2})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Of(ix, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := m.Predict([]tensor.Tensor{x})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- then -----
+			h, err := tensor.Of([][]float64{{0.}, {0.}, {0.}, {2.}}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
+		t.Run("NewModel(conf{Optimizer: SGD(lr=0.5)}) | conf.Optimizer = SGD(lr=100) then Fit for 2 epochs and Predict | returns same output as before config change", func(t *testing.T) {
+			// ----- given -----
+			input := stream.Input()
+			hidden := stream.FC(&layers.FCConfig{
+				Outputs: 1,
+				Initializers: map[string]layers.Initializer{
+					"Weight": initializers.NewFull(&initializers.FullConfig{Value: -2.}),
+					"Bias":   initializers.NewFull(&initializers.FullConfig{Value: -1.}),
+				},
+				Device: dev,
+			})(input)
+			output := stream.Relu()(hidden)
+
+			loss := losses.NewMSE()
+
+			optim, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 0.5})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf := &model.ModelConfig{
+				Loss:      loss,
+				Optimizer: optim,
+			}
+
+			m, err := model.NewModel(input, output, conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Optimizer, err = optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 100.})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- when -----
+			ix := [][]float64{{-2.}, {-1.}, {1.}, {2.}}
+			iy := [][]float64{{0.}, {0.}, {1.}, {2.}}
+
+			bg, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
+				BatchSize: 2,
+				Device:    dev,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = m.Fit(bg, bg, &model.FitConfig{Epochs: 2})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Of(ix, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := m.Predict([]tensor.Tensor{x})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- then -----
+			h, err := tensor.Of([][]float64{{0.}, {0.}, {0.}, {2.}}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
 		// ============================== validations ==============================
 
 		t.Run("NewMultiInputModel(nil config) | returns error: config not to be nil", func(t *testing.T) {

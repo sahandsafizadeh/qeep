@@ -598,9 +598,9 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		// ============================== error handling ==============================
+		// =============== error handling ===============
 
-		t.Run("FC layer connected to 2 inputs / Fit / returns forward validation error", func(t *testing.T) {
+		t.Run("FC layer connected to 2 inputs | Fit | returns forward validation error", func(t *testing.T) {
 			// ----- given -----
 			input := stream.Input()
 			hidden := stream.FC(&layers.FCConfig{
@@ -609,24 +609,26 @@ func TestModel(t *testing.T) {
 			})(input, input)
 			output := stream.Tanh()(hidden)
 
-			optimizer, err := optimizers.NewSGD(nil)
+			loss := losses.NewMSE()
+
+			optim, err := optimizers.NewSGD(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			m, err := model.NewModel(input, output, &model.ModelConfig{
-				Loss:      losses.NewMSE(),
-				Optimizer: optimizer,
+				Loss:      loss,
+				Optimizer: optim,
 			})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- when -----
-			x := [][]float64{{0.}}
-			y := [][]float64{{0.}}
+			ix := [][]float64{{0.}}
+			iy := [][]float64{{0.}}
 
-			batchGen, err := batchgens.NewSimple(x, y, &batchgens.SimpleConfig{
+			bg, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
 				BatchSize: 1,
 				Device:    dev,
 			})
@@ -635,7 +637,7 @@ func TestModel(t *testing.T) {
 			}
 
 			// ----- then -----
-			err = m.Fit(batchGen, nil, &model.FitConfig{Epochs: 1})
+			err = m.Fit(bg, nil, &model.FitConfig{Epochs: 1})
 			if err == nil {
 				t.Fatal("expected error because of feed-forward validation")
 			} else if err.Error() != "Fit operation failed: (Layer 1): forward operation on node: FC input data validation failed: expected exactly one input tensor: got (2)" {
@@ -643,7 +645,7 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("FC layer connected to 2 inputs / Eval / returns forward validation error", func(t *testing.T) {
+		t.Run("FC layer connected to 2 inputs | Eval | returns forward validation error", func(t *testing.T) {
 			// ----- given -----
 			input := stream.Input()
 			hidden := stream.FC(&layers.FCConfig{
@@ -652,24 +654,26 @@ func TestModel(t *testing.T) {
 			})(input, input)
 			output := stream.Tanh()(hidden)
 
-			optimizer, err := optimizers.NewSGD(nil)
+			loss := losses.NewMSE()
+
+			optim, err := optimizers.NewSGD(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			m, err := model.NewModel(input, output, &model.ModelConfig{
-				Loss:      losses.NewMSE(),
-				Optimizer: optimizer,
+				Loss:      loss,
+				Optimizer: optim,
 			})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- when -----
-			x := [][]float64{{0.}}
-			y := [][]float64{{0.}}
+			ix := [][]float64{{0.}}
+			iy := [][]float64{{0.}}
 
-			batchGen, err := batchgens.NewSimple(x, y, &batchgens.SimpleConfig{
+			bg, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
 				BatchSize: 1,
 				Device:    dev,
 			})
@@ -678,15 +682,15 @@ func TestModel(t *testing.T) {
 			}
 
 			// ----- then -----
-			_, err = m.Eval(batchGen, nil)
+			_, err = m.Eval(bg, nil)
 			if err == nil {
 				t.Fatal("expected error because of feed-forward validation")
-			} else if err.Error() != "Eval operation failed: Predict operation failed: (Layer 1): forward operation on node: FC input data validation failed: expected exactly one input tensor: got (2)" {
+			} else if err.Error() != "Eval operation failed: (Layer 1): forward operation on node: FC input data validation failed: expected exactly one input tensor: got (2)" {
 				t.Fatal("unexpected error message returned")
 			}
 		})
 
-		t.Run("2-output model with 1-output training labels / Fit / returns MSE loss dimension mismatch error", func(t *testing.T) {
+		t.Run("2-output model with 1-output training labels | Fit | returns MSE loss dimension mismatch error", func(t *testing.T) {
 			// ----- given -----
 			input := stream.Input()
 			hidden := stream.FC(&layers.FCConfig{
@@ -695,24 +699,26 @@ func TestModel(t *testing.T) {
 			})(input)
 			output := stream.Tanh()(hidden)
 
-			optimizer, err := optimizers.NewSGD(nil)
+			loss := losses.NewMSE()
+
+			optim, err := optimizers.NewSGD(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			m, err := model.NewModel(input, output, &model.ModelConfig{
-				Loss:      losses.NewMSE(),
-				Optimizer: optimizer,
+				Loss:      loss,
+				Optimizer: optim,
 			})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- when -----
-			x := [][]float64{{0.}}
-			y := [][]float64{{0.}}
+			ix := [][]float64{{0.}}
+			iy := [][]float64{{0.}}
 
-			batchgen, err := batchgens.NewSimple(x, y, &batchgens.SimpleConfig{
+			bg, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
 				BatchSize: 1,
 				Device:    dev,
 			})
@@ -721,7 +727,7 @@ func TestModel(t *testing.T) {
 			}
 
 			// ----- then -----
-			err = m.Fit(batchgen, nil, &model.FitConfig{Epochs: 1})
+			err = m.Fit(bg, nil, &model.FitConfig{Epochs: 1})
 			if err == nil {
 				t.Fatal("expected error because of loss validation")
 			} else if err.Error() != "Fit operation failed: MSE input data validation failed: expected input tensor sizes to match along data dimension: (2) != (1)" {
@@ -729,7 +735,7 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("2-output model with 1-output test labels / Eval with MSE metric / returns metric dimension mismatch error", func(t *testing.T) {
+		t.Run("2-output model with 1-output test labels | Eval with MSE metric | returns metric dimension mismatch error", func(t *testing.T) {
 			// ----- given -----
 			input := stream.Input()
 			hidden := stream.FC(&layers.FCConfig{
@@ -738,24 +744,26 @@ func TestModel(t *testing.T) {
 			})(input)
 			output := stream.Tanh()(hidden)
 
-			optimizer, err := optimizers.NewSGD(nil)
+			loss := losses.NewMSE()
+
+			optim, err := optimizers.NewSGD(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			m, err := model.NewModel(input, output, &model.ModelConfig{
-				Loss:      losses.NewMSE(),
-				Optimizer: optimizer,
+				Loss:      loss,
+				Optimizer: optim,
 			})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- when -----
-			x := [][]float64{{0.}}
-			y := [][]float64{{0.}}
+			ix := [][]float64{{0.}}
+			iy := [][]float64{{0.}}
 
-			batchgen, err := batchgens.NewSimple(x, y, &batchgens.SimpleConfig{
+			bg, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
 				BatchSize: 1,
 				Device:    dev,
 			})
@@ -764,7 +772,7 @@ func TestModel(t *testing.T) {
 			}
 
 			// ----- then -----
-			_, err = m.Eval(batchgen, map[string]model.Metric{"MSE": metrics.NewMSE()})
+			_, err = m.Eval(bg, map[string]model.Metric{"MSE": metrics.NewMSE()})
 			if err == nil {
 				t.Fatal("expected error because of metric validation")
 			} else if err.Error() != "Eval operation failed: MSE input data validation failed: expected input tensor sizes to match along data dimension: (2) != (1)" {
@@ -772,7 +780,7 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("2-output model with 1-output validation labels and MSE metric / Fit / returns metric dimension mismatch error during validation", func(t *testing.T) {
+		t.Run("2-output model with 1-output validation labels | Fit with MSE metric | returns metric dimension mismatch error during validation", func(t *testing.T) {
 			// ----- given -----
 			input := stream.Input()
 			hidden := stream.FC(&layers.FCConfig{
@@ -781,25 +789,27 @@ func TestModel(t *testing.T) {
 			})(input)
 			output := stream.Tanh()(hidden)
 
-			optimizer, err := optimizers.NewSGD(nil)
+			loss := losses.NewMSE()
+
+			optim, err := optimizers.NewSGD(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			m, err := model.NewModel(input, output, &model.ModelConfig{
-				Loss:      losses.NewMSE(),
-				Optimizer: optimizer,
+				Loss:      loss,
+				Optimizer: optim,
 			})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- when -----
-			x := [][]float64{{0.}}
-			y2 := [][]float64{{0., 0.}}
-			y1 := [][]float64{{0.}}
+			ix := [][]float64{{0.}}
+			iy1 := [][]float64{{0., 0.}}
+			iy2 := [][]float64{{0.}}
 
-			trainBatchGen, err := batchgens.NewSimple(x, y2, &batchgens.SimpleConfig{
+			trbg, err := batchgens.NewSimple(ix, iy1, &batchgens.SimpleConfig{
 				BatchSize: 1,
 				Device:    dev,
 			})
@@ -807,7 +817,7 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			validBatchGen, err := batchgens.NewSimple(x, y1, &batchgens.SimpleConfig{
+			vlbg, err := batchgens.NewSimple(ix, iy2, &batchgens.SimpleConfig{
 				BatchSize: 1,
 				Device:    dev,
 			})
@@ -816,7 +826,7 @@ func TestModel(t *testing.T) {
 			}
 
 			// ----- then -----
-			err = m.Fit(trainBatchGen, validBatchGen, &model.FitConfig{
+			err = m.Fit(trbg, vlbg, &model.FitConfig{
 				Epochs:  1,
 				Metrics: map[string]model.Metric{"MSE": metrics.NewMSE()},
 			})

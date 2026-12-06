@@ -1,3 +1,9 @@
+// The model package provides a framework that allows deep neural networks to be defined in a declarative manner and then trained and evaluated effectively.
+// It does this by connecting everything that already exists in the component and tensor trees using a contract-based approach.
+//
+// By design:
+//   - A Model stores and mutates its internal state independently of its layers; therefore, using it concurrently is not safe.
+//   - Contracts are basically interfaces: their behavior is validated, but nil values are not. Passing a nil interface is a developer error and may panic.
 package model
 
 import (

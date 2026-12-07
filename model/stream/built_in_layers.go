@@ -1,4 +1,4 @@
-// Package stream defines the topology of a neural network in a declarative manner:
+// The stream package defines the topology of a neural network in a declarative manner:
 // the network is described by how its layers connect, not by how data is passed through them.
 // A Stream represents a node in the computational graph, which can be composed with other streams to define that topology.
 //

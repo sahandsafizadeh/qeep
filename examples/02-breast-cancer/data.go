@@ -66,7 +66,7 @@ func splitData(x [][]float64, y [][]float64) *dataSplit {
 	lenvl := int(float64(lend) * validDataRatio)
 	lente := int(float64(lend) * testDataRatio)
 
-	rand.Shuffle(lend, func(i, j int) {
+	rand.Shuffle(lend, func(i, j int) { // #nosec G404
 		x[i], x[j] = x[j], x[i]
 		y[i], y[j] = y[j], y[i]
 	})

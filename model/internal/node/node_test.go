@@ -300,7 +300,7 @@ func TestNode(t *testing.T) {
 
 			la := activations.NewRelu()
 
-			opt, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 1.})
+			optim, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 1.})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -344,13 +344,13 @@ func TestNode(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := ni.Optimize(opt); err != nil {
+			if err := ni.Optimize(optim); err != nil {
 				t.Fatal(err)
 			}
-			if err := nw.Optimize(opt); err != nil {
+			if err := nw.Optimize(optim); err != nil {
 				t.Fatal(err)
 			}
-			if err := na.Optimize(opt); err != nil {
+			if err := na.Optimize(optim); err != nil {
 				t.Fatal(err)
 			}
 
@@ -403,7 +403,7 @@ func TestNode(t *testing.T) {
 
 			la := activations.NewRelu()
 
-			opt, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 1.})
+			optim, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 1.})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -447,13 +447,13 @@ func TestNode(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := ni.Optimize(opt); err != nil {
+			if err := ni.Optimize(optim); err != nil {
 				t.Fatal(err)
 			}
-			if err := nw.Optimize(opt); err != nil {
+			if err := nw.Optimize(optim); err != nil {
 				t.Fatal(err)
 			}
-			if err := na.Optimize(opt); err != nil {
+			if err := na.Optimize(optim); err != nil {
 				t.Fatal(err)
 			}
 
@@ -556,7 +556,7 @@ func TestNode(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			opt, err := optimizers.NewSGD(nil)
+			optim, err := optimizers.NewSGD(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -574,7 +574,7 @@ func TestNode(t *testing.T) {
 			ni2.SetNLayer(0)
 			nw.SetNLayer(1)
 
-			err = nw.Optimize(opt)
+			err = nw.Optimize(optim)
 			if err == nil {
 				t.Fatal("expected error because of optimizer validation")
 			} else if err.Error() != "optimize operation on node: SGD input data validation failed: expected optimized tensor not to be nil" {

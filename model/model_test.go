@@ -832,7 +832,7 @@ func TestModel(t *testing.T) {
 			})
 			if err == nil {
 				t.Fatal("expected error because of metric validation")
-			} else if err.Error() != "Fit operation failed: Eval operation failed: MSE input data validation failed: expected input tensor sizes to match along data dimension: (2) != (1)" {
+			} else if err.Error() != "Fit operation failed: MSE input data validation failed: expected input tensor sizes to match along data dimension: (2) != (1)" {
 				t.Fatal("unexpected error message returned")
 			}
 		})

@@ -208,7 +208,7 @@ func (m *Model) fit(
 		}
 
 		if validBatchGen != nil {
-			validResult, err = m.Eval(validBatchGen, conf.Metrics)
+			validResult, err = m.eval(validBatchGen, conf.Metrics)
 			if err != nil {
 				return err
 			}

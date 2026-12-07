@@ -54,13 +54,13 @@ type FitConfig struct {
 	Metrics map[string]Metric
 }
 
-// NewModel returns a single-input [Model].
+// NewModel returns a single-input Model.
 // conf supplies the Loss and Optimizer used for training.
 func NewModel(input *stream.Stream, output *stream.Stream, conf *ModelConfig) (m *Model, err error) {
 	return NewMultiInputModel([]*stream.Stream{input}, output, conf)
 }
 
-// NewMultiInputModel returns a [Model] with one or more inputs.
+// NewMultiInputModel returns a Model with one or more inputs.
 // conf supplies the Loss and Optimizer used for training.
 func NewMultiInputModel(inputs []*stream.Stream, output *stream.Stream, conf *ModelConfig) (m *Model, err error) {
 	m, err = newMultiInputModel(inputs, output, conf)

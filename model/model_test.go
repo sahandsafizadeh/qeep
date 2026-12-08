@@ -1250,6 +1250,139 @@ func TestModel(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
+		t.Run("large 1-input model with 16 parallel paths of 128 FC(->1)+Tanh pairs merged by Concat then FC(->1), all FC with W=0 B=0, MSE loss and SGD(lr=0.25), fitted for 1 epoch with MSE-metric validation | SaveWeights then LoadWeights on a rebuilt model and Predict | returns 7 for every row", func(t *testing.T) {
+			const (
+				paths = 1 << 4
+				depth = 1 << 8
+			)
+
+			// ----- given -----
+			prepareModel := func() (m *model.Model, err error) {
+				input := stream.Input()
+
+				branches := make([]*stream.Stream, paths)
+				for i := range paths {
+					p := input
+					for range depth / 2 { // FC + Tanh = 2 layers
+						p = stream.FC(&layers.FCConfig{
+							Outputs: 1,
+							Initializers: map[string]layers.Initializer{
+								"Weight": initializers.NewFull(&initializers.FullConfig{Value: 0.}),
+								"Bias":   initializers.NewFull(&initializers.FullConfig{Value: 0.}),
+							},
+							Device: dev,
+						})(p)
+						p = stream.Tanh()(p)
+					}
+					branches[i] = p
+				}
+
+				p := stream.Concat(&layers.ConcatConfig{Dim: 1})(branches...)
+				output := stream.FC(&layers.FCConfig{
+					Outputs: 1,
+					Initializers: map[string]layers.Initializer{
+						"Weight": initializers.NewFull(&initializers.FullConfig{Value: 0.}),
+						"Bias":   initializers.NewFull(&initializers.FullConfig{Value: 0.}),
+					},
+					Device: dev,
+				})(p)
+
+				loss := losses.NewMSE()
+
+				optim, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 0.25})
+				if err != nil {
+					return m, err
+				}
+
+				return model.NewModel(input, output, &model.ModelConfig{
+					Loss:      loss,
+					Optimizer: optim,
+				})
+			}
+
+			m, err := prepareModel()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			ix := [][]float64{
+				{-2., 1.},
+				{-1., 0.5},
+				{0., 0.},
+				{1., -0.5},
+				{2., -1.},
+				{3., 2.},
+			}
+			iy := [][]float64{
+				{6.},
+				{10.},
+				{7.},
+				{9.},
+				{8.},
+				{8.},
+			}
+
+			bg, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
+				BatchSize: 2,
+				Device:    dev,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = m.Fit(bg, bg, &model.FitConfig{
+				Epochs: 1,
+				Metrics: map[string]model.Metric{
+					"MSE": metrics.NewMSE(),
+				},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Of(ix, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// all weights start at 0, all paths go through tanh(0) = 0 and the final W = 0 blocks gradients.
+			// So only the final bias learns and the model is deterministic.
+			h, err := tensor.Full([]int{len(ix), 1}, 7., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- when -----
+			path := filepath.Join(t.TempDir(), "model.qeep")
+
+			err = m.SaveWeights(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			m, err = prepareModel()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = m.LoadWeights(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := m.Predict([]tensor.Tensor{x})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- then -----
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
 		// ============================== side effects ==============================
 
 		t.Run("NewModel(conf{Loss: MSE}) | conf.Loss = BCE then Fit for 2 epochs and Predict | returns same output as before config change", func(t *testing.T) {

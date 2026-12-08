@@ -8,12 +8,14 @@ package model
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/sahandsafizadeh/qeep/component/layers"
 	"github.com/sahandsafizadeh/qeep/internal/queue"
 	"github.com/sahandsafizadeh/qeep/model/internal/contract"
 	"github.com/sahandsafizadeh/qeep/model/internal/logger"
 	"github.com/sahandsafizadeh/qeep/model/internal/node"
+	"github.com/sahandsafizadeh/qeep/model/internal/persist"
 	"github.com/sahandsafizadeh/qeep/model/stream"
 	"github.com/sahandsafizadeh/qeep/tensor"
 )
@@ -280,6 +282,48 @@ func (m *Model) trainStep(xs []tensor.Tensor, yt tensor.Tensor) (l float64, err 
 	}
 
 	return l, nil
+}
+
+func (m *Model) saveWeights(path string) (err error) {
+	dir, err := os.MkdirTemp("", "qeep-model-save-*")
+	if err != nil {
+		return err
+	}
+
+	defer func() { _ = os.RemoveAll(dir) }()
+
+	err = m.save(dir)
+	if err != nil {
+		return err
+	}
+
+	err = persist.Archive(dir, path)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *Model) loadWeights(path string) (err error) {
+	dir, err := os.MkdirTemp("", "qeep-model-load-*")
+	if err != nil {
+		return err
+	}
+
+	defer func() { _ = os.RemoveAll(dir) }()
+
+	err = persist.Extract(path, dir)
+	if err != nil {
+		return err
+	}
+
+	err = m.load(dir)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 /* ----- traverse ----- */

@@ -113,6 +113,32 @@ func (m *Model) Fit(
 	return nil
 }
 
+// todo: add docs
+// SaveWeights writes every weight of the model to a single archive at path (conventionally with the .qeep extension).
+// Weights are lazily initialized; therefore, the model must have run Predict or Fit at least once.
+func (m *Model) SaveWeights(path string) (err error) {
+	err = m.saveWeights(path)
+	if err != nil {
+		return fmt.Errorf("SaveWeights operation failed: %w", err)
+	}
+
+	return nil
+}
+
+// todo: add docs
+// LoadWeights replaces the model's weights with those written by Save to path.
+// The model must be built by the same source as the saved one, since weights are matched by topology.
+// Each weight is restored on the device its layer was configured with.
+// If loading fails midway, weights restored so far are kept.
+func (m *Model) LoadWeights(path string) (err error) {
+	err = m.loadWeights(path)
+	if err != nil {
+		return fmt.Errorf("LoadWeights operation failed: %w", err)
+	}
+
+	return nil
+}
+
 /* ----- implementation ----- */
 
 func newMultiInputModel(inputs []*stream.Stream, output *stream.Stream, conf *ModelConfig) (m *Model, err error) {

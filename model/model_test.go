@@ -828,6 +828,100 @@ func TestModel(t *testing.T) {
 			}
 		})
 
+		t.Run("1-input model with FC_a(3->2)->{FC_c(2->1), FC_d(2->2)} and FC_b(3->3)->FC_e(3->3) merged by Concat fitted for 2 epochs with Adam(lr=0.5) | SaveWeights then Fit for 5 more epochs then LoadWeights on the same model and Predict | returns the same output as before saving", func(t *testing.T) {
+			// ----- given -----
+			prepareModel := func() (m *model.Model, err error) {
+				input := stream.Input()
+				a := stream.FC(&layers.FCConfig{Outputs: 2, Device: dev})(input)
+				b := stream.FC(&layers.FCConfig{Outputs: 3, Device: dev})(input)
+				c := stream.FC(&layers.FCConfig{Outputs: 1, Device: dev})(a)
+				d := stream.FC(&layers.FCConfig{Outputs: 2, Device: dev})(a)
+				e := stream.FC(&layers.FCConfig{Outputs: 3, Device: dev})(b)
+				output := stream.Concat(&layers.ConcatConfig{Dim: 1})(c, d, e)
+
+				loss := losses.NewMSE()
+
+				optim, err := optimizers.NewAdam(&optimizers.AdamConfig{LearningRate: 0.5})
+				if err != nil {
+					return m, err
+				}
+
+				return model.NewModel(input, output, &model.ModelConfig{
+					Loss:      loss,
+					Optimizer: optim,
+				})
+			}
+
+			m, err := prepareModel()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			ix := [][]float64{
+				{1., 2., 3.},
+				{0., 0., 1.},
+				{-1., 0., 2.},
+			}
+			iy := [][]float64{
+				{10., -10., 5., 20., -5., 15.},
+				{-8., 12., -6., 3., 9., -12.},
+				{4., 7., -9., -3., 11., 6.},
+			}
+
+			bg, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
+				BatchSize: 2,
+				Device:    dev,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = m.Fit(bg, nil, &model.FitConfig{Epochs: 2})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Of(ix, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := m.Predict([]tensor.Tensor{x})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- when -----
+			path := filepath.Join(t.TempDir(), "model.qeep")
+
+			err = m.SaveWeights(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = m.Fit(bg, nil, &model.FitConfig{Epochs: 5})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = m.LoadWeights(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := m.Predict([]tensor.Tensor{x})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- then -----
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
 		// =============== error handling ===============
 
 		t.Run("FC layer connected to 2 inputs | Fit | returns forward validation error", func(t *testing.T) {

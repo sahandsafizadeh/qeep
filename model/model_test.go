@@ -1,6 +1,8 @@
 package model_test
 
 import (
+	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -1673,6 +1675,97 @@ func TestModel(t *testing.T) {
 			if err == nil {
 				t.Fatal("expected error because of wrong number of input tensors")
 			} else if err.Error() != "Predict operation failed: expected exactly (1) input tensors: got (2)" {
+				t.Fatal("unexpected error message returned")
+			}
+		})
+
+		t.Run("FC model with uninitialized weights | SaveWeights | returns error: unsupported tensor implementation", func(t *testing.T) {
+			input := stream.Input()
+			output := stream.FC(&layers.FCConfig{Outputs: 1, Device: dev})(input)
+
+			m, err := model.NewModel(input, output, new(model.ModelConfig))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			path := filepath.Join(t.TempDir(), "model.qeep")
+
+			err = m.SaveWeights(path)
+			if err == nil {
+				t.Fatal("expected error because of uninitialized weights")
+			} else if err.Error() != "Save operation failed: (Layer 1): save operation on node: Save tensor implementation validation failed: unsupported tensor implementation" {
+				t.Fatal("unexpected error message returned")
+			}
+		})
+
+		t.Run("initialized FC model | SaveWeights to unwritable path | returns error: no such file or directory", func(t *testing.T) {
+			input := stream.Input()
+			output := stream.FC(&layers.FCConfig{Outputs: 1, Device: dev})(input)
+
+			m, err := model.NewModel(input, output, new(model.ModelConfig))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Of([][]float64{{1.}, {2.}}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			_, err = m.Predict([]tensor.Tensor{x}) // weight initialization
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			path := filepath.Join(t.TempDir(), "missing-dir", "model.qeep")
+
+			err = m.SaveWeights(path)
+			if err == nil {
+				t.Fatal("expected error because of unwritable path")
+			} else if err.Error() != fmt.Sprintf("Save operation failed: open %s: no such file or directory", path) {
+				t.Fatal("unexpected error message returned")
+			}
+		})
+
+		t.Run("FC model | LoadWeights from non-existing path | returns error: no such file or directory", func(t *testing.T) {
+			input := stream.Input()
+			output := stream.FC(&layers.FCConfig{Outputs: 1, Device: dev})(input)
+
+			m, err := model.NewModel(input, output, new(model.ModelConfig))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			path := filepath.Join(t.TempDir(), "does-not-exist.qeep")
+
+			err = m.LoadWeights(path)
+			if err == nil {
+				t.Fatal("expected error because of non-existing path")
+			} else if err.Error() != fmt.Sprintf("Load operation failed: open %s: no such file or directory", path) {
+				t.Fatal("unexpected error message returned")
+			}
+		})
+
+		t.Run("FC model | LoadWeights from non-archive file | returns error: not a valid zip file", func(t *testing.T) {
+			input := stream.Input()
+			output := stream.FC(&layers.FCConfig{Outputs: 1, Device: dev})(input)
+
+			m, err := model.NewModel(input, output, new(model.ModelConfig))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			path := filepath.Join(t.TempDir(), "model.qeep")
+
+			err = os.WriteFile(path, []byte("this is not a zip archive"), 0o644)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = m.LoadWeights(path)
+			if err == nil {
+				t.Fatal("expected error because path is not an archive")
+			} else if err.Error() != "Load operation failed: zip: not a valid zip file" {
 				t.Fatal("unexpected error message returned")
 			}
 		})

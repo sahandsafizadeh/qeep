@@ -1,6 +1,7 @@
 package model_test
 
 import (
+	"path/filepath"
 	"testing"
 
 	"github.com/sahandsafizadeh/qeep/component/initializers"
@@ -595,6 +596,74 @@ func TestModel(t *testing.T) {
 			// ----- then -----
 			if val := result["MSE"]; val != 0.25 {
 				t.Fatalf("expected metric value to be (0.25): got (%f)", val)
+			}
+		})
+
+		t.Run("FC+ReLU model with W=-2 B=-1 | SaveWeights then LoadWeights on a rebuilt model and Predict | returns [3, 1, 0, 0]", func(t *testing.T) {
+			// ----- given -----
+			prepareModel := func() (m *model.Model, err error) {
+				input := stream.Input()
+				p := stream.FC(&layers.FCConfig{
+					Outputs: 1,
+					Initializers: map[string]layers.Initializer{
+						"Weight": initializers.NewFull(&initializers.FullConfig{Value: -2.}),
+						"Bias":   initializers.NewFull(&initializers.FullConfig{Value: -1.}),
+					},
+					Device: dev,
+				})(input)
+				output := stream.Relu()(p)
+
+				return model.NewModel(input, output, &model.ModelConfig{})
+			}
+
+			m, err := prepareModel()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Of([][]float64{{-2.}, {-1.}, {1.}, {2.}}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			_, err = m.Predict([]tensor.Tensor{x}) // weight initialization
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- when -----
+			path := filepath.Join(t.TempDir(), "model.qeep")
+
+			err = m.SaveWeights(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			m, err = prepareModel()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = m.LoadWeights(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := m.Predict([]tensor.Tensor{x})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- then -----
+			h, err := tensor.Of([][]float64{{3.}, {1.}, {0.}, {0.}}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
 			}
 		})
 

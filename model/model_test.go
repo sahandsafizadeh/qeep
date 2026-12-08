@@ -922,6 +922,90 @@ func TestModel(t *testing.T) {
 			}
 		})
 
+		t.Run("1-input model with no weights: Relu(input) merged with input by Add then Concat(Relu, Add) | Fit for 2 epochs, SaveWeights then LoadWeights on the same model and Predict | does not error in any step and returns the same output as before fitting", func(t *testing.T) {
+			// ----- given -----
+			prepareModel := func() (m *model.Model, err error) {
+				input := stream.Input()
+				a := stream.Relu()(input)
+				b := stream.Add()(input, a)
+				output := stream.Concat(&layers.ConcatConfig{Dim: 1})(a, b)
+
+				loss := losses.NewMSE()
+
+				optim, err := optimizers.NewSGD(nil)
+				if err != nil {
+					return m, err
+				}
+
+				return model.NewModel(input, output, &model.ModelConfig{
+					Loss:      loss,
+					Optimizer: optim,
+				})
+			}
+
+			m, err := prepareModel()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			ix := [][]float64{
+				{-1., 2.},
+				{3., -4.},
+			}
+			iy := [][]float64{
+				{1., 1., 1., 1.},
+				{1., 1., 1., 1.},
+			}
+
+			x, err := tensor.Of(ix, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := m.Predict([]tensor.Tensor{x})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- when -----
+			bg, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
+				BatchSize: 2,
+				Device:    dev,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = m.Fit(bg, nil, &model.FitConfig{Epochs: 2})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			path := filepath.Join(t.TempDir(), "model.qeep")
+
+			err = m.SaveWeights(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = m.LoadWeights(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := m.Predict([]tensor.Tensor{x})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- then -----
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
 		// =============== error handling ===============
 
 		t.Run("FC layer connected to 2 inputs | Fit | returns forward validation error", func(t *testing.T) {

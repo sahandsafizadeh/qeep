@@ -667,6 +667,71 @@ func TestModel(t *testing.T) {
 			}
 		})
 
+		t.Run("2-input model with FC_a(3->2)->{FC_c(2->1), FC_d(2->2)} and FC_b(3->3)->FC_e(3->3) merged by Concat with default initializers | SaveWeights then LoadWeights on a rebuilt model and Predict | returns the same output as before saving", func(t *testing.T) {
+			// ----- given -----
+			prepareModel := func() (m *model.Model, err error) {
+				input1 := stream.Input()
+				input2 := stream.Input()
+				a := stream.FC(&layers.FCConfig{Outputs: 2, Device: dev})(input1)
+				b := stream.FC(&layers.FCConfig{Outputs: 3, Device: dev})(input2)
+				c := stream.FC(&layers.FCConfig{Outputs: 1, Device: dev})(a)
+				d := stream.FC(&layers.FCConfig{Outputs: 2, Device: dev})(a)
+				e := stream.FC(&layers.FCConfig{Outputs: 3, Device: dev})(b)
+				output := stream.Concat(&layers.ConcatConfig{Dim: 1})(c, d, e)
+
+				return model.NewMultiInputModel([]*stream.Stream{input1, input2}, output, &model.ModelConfig{})
+			}
+
+			m, err := prepareModel()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x1, err := tensor.Of([][]float64{{1., 2., 3.}, {0., 0., 1.}}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			x2, err := tensor.Of([][]float64{{1., 1., 1.}, {-1., 0., 2.}}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := m.Predict([]tensor.Tensor{x1, x2})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- when -----
+			path := filepath.Join(t.TempDir(), "model.qeep")
+
+			err = m.SaveWeights(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			m, err = prepareModel()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = m.LoadWeights(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := m.Predict([]tensor.Tensor{x1, x2})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- then -----
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
 		t.Run("FC+ReLU model with W=-2 B=-1 fitted for 2 epochs | SaveWeights then LoadWeights on a rebuilt model and Fit for 1 epoch | returns [24, 15, 0, 0]", func(t *testing.T) {
 			// ----- given -----
 			prepareModel := func() (m *model.Model, err error) {

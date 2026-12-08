@@ -321,11 +321,11 @@ func TestFC(t *testing.T) {
 				t.Fatalf("expected FC to have (2) weights: got (%d)", len(ws))
 			}
 
-			if !ws[0].Trainable || *ws[0].Value != nil {
-				t.Fatal("expected FC weight (0) to be trainable with nil value")
+			if *ws[0].Value != nil || ws[0].Device != dev || !ws[0].Trainable {
+				t.Fatal("expected FC weight (0) to be nil, be on the component device and be trainable")
 			}
-			if !ws[1].Trainable || *ws[1].Value != nil {
-				t.Fatal("expected FC weight (1) to be trainable with nil value")
+			if *ws[1].Value != nil || ws[1].Device != dev || !ws[1].Trainable {
+				t.Fatal("expected FC weight (1) to be nil, be on the component device and be trainable")
 			}
 		})
 
@@ -353,11 +353,11 @@ func TestFC(t *testing.T) {
 				t.Fatalf("expected FC to have (2) weights: got (%d)", len(ws))
 			}
 
-			if !ws[0].Trainable || *ws[0].Value == nil || ws[0].Value != &c.Weight {
-				t.Fatal("expected FC weight (0) to be trainable, non-nil and point to 'Weight'")
+			if *ws[0].Value == nil || ws[0].Value != &c.Weight || ws[0].Device != dev || !ws[0].Trainable {
+				t.Fatal("expected FC weight (0) to be non-nil, point to 'Weight', be on the component device and be trainable")
 			}
-			if !ws[1].Trainable || *ws[1].Value == nil || ws[1].Value != &c.Bias {
-				t.Fatal("expected FC weight (1) to be trainable, non-nil and point to 'Bias'")
+			if *ws[1].Value == nil || ws[1].Value != &c.Bias || ws[1].Device != dev || !ws[1].Trainable {
+				t.Fatal("expected FC weight (1) to be non-nil, point to 'Bias', be on the component device and be trainable")
 			}
 		})
 
@@ -406,11 +406,11 @@ func TestFC(t *testing.T) {
 				t.Fatalf("expected FC to have (2) weights: got (%d)", len(ws))
 			}
 
-			if !ws[0].Trainable || *ws[0].Value != w || ws[0].Value != &c.Weight {
-				t.Fatal("expected FC weight (0) to be trainable, stay the same and point to 'Weight'")
+			if *ws[0].Value != w || ws[0].Value != &c.Weight || ws[0].Device != dev || !ws[0].Trainable {
+				t.Fatal("expected FC weight (0) to stay the same, point to 'Weight', be on the component device and be trainable")
 			}
-			if !ws[1].Trainable || *ws[1].Value != b || ws[1].Value != &c.Bias {
-				t.Fatal("expected FC weight (1) to be trainable, stay the same and point to 'Bias'")
+			if *ws[1].Value != b || ws[1].Value != &c.Bias || ws[1].Device != dev || !ws[1].Trainable {
+				t.Fatal("expected FC weight (1) to stay the same, point to 'Bias', be on the component device and be trainable")
 			}
 		})
 

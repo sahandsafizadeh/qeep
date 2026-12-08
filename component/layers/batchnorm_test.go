@@ -770,17 +770,17 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatalf("expected BatchNorm to have (4) weights: got (%d)", len(ws))
 			}
 
-			if !ws[0].Trainable || *ws[0].Value != nil {
-				t.Fatal("expected BatchNorm weight (0) to be trainable with nil value")
+			if *ws[0].Value != nil || ws[0].Device != dev || !ws[0].Trainable {
+				t.Fatal("expected BatchNorm weight (0) to be nil, be on the component device and be trainable")
 			}
-			if !ws[1].Trainable || *ws[1].Value != nil {
-				t.Fatal("expected BatchNorm weight (1) to be trainable with nil value")
+			if *ws[1].Value != nil || ws[1].Device != dev || !ws[1].Trainable {
+				t.Fatal("expected BatchNorm weight (1) to be nil, be on the component device and be trainable")
 			}
-			if ws[2].Trainable || *ws[2].Value != nil {
-				t.Fatal("expected BatchNorm weight (2) to be non-trainable with nil value")
+			if *ws[2].Value != nil || ws[2].Device != dev || ws[2].Trainable {
+				t.Fatal("expected BatchNorm weight (2) to be nil, be on the component device and be non-trainable")
 			}
-			if ws[3].Trainable || *ws[3].Value != nil {
-				t.Fatal("expected BatchNorm weight (3) to be non-trainable with nil value")
+			if *ws[3].Value != nil || ws[3].Device != dev || ws[3].Trainable {
+				t.Fatal("expected BatchNorm weight (3) to be nil, be on the component device and be non-trainable")
 			}
 		})
 
@@ -808,17 +808,17 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatalf("expected BatchNorm to have (4) weights: got (%d)", len(ws))
 			}
 
-			if !ws[0].Trainable || *ws[0].Value == nil || ws[0].Value != &c.Beta {
-				t.Fatal("expected BatchNorm weight (0) to be trainable, non-nil and point to 'Beta'")
+			if *ws[0].Value == nil || ws[0].Value != &c.Beta || ws[0].Device != dev || !ws[0].Trainable {
+				t.Fatal("expected BatchNorm weight (0) to be non-nil, point to 'Beta', be on the component device and be trainable")
 			}
-			if !ws[1].Trainable || *ws[1].Value == nil || ws[1].Value != &c.Gamma {
-				t.Fatal("expected BatchNorm weight (1) to be trainable, non-nil and point to 'Gamma'")
+			if *ws[1].Value == nil || ws[1].Value != &c.Gamma || ws[1].Device != dev || !ws[1].Trainable {
+				t.Fatal("expected BatchNorm weight (1) to be non-nil, point to 'Gamma', be on the component device and be trainable")
 			}
-			if ws[2].Trainable || *ws[2].Value == nil || ws[2].Value != &c.MovingMean {
-				t.Fatal("expected BatchNorm weight (2) to be non-trainable, non-nil and point to 'MovingMean'")
+			if *ws[2].Value == nil || ws[2].Value != &c.MovingMean || ws[2].Device != dev || ws[2].Trainable {
+				t.Fatal("expected BatchNorm weight (2) to be non-nil, point to 'MovingMean', be on the component device and be non-trainable")
 			}
-			if ws[3].Trainable || *ws[3].Value == nil || ws[3].Value != &c.MovingVar {
-				t.Fatal("expected BatchNorm weight (3) to be non-trainable, non-nil and point to 'MovingVar'")
+			if *ws[3].Value == nil || ws[3].Value != &c.MovingVar || ws[3].Device != dev || ws[3].Trainable {
+				t.Fatal("expected BatchNorm weight (3) to be non-nil, point to 'MovingVar', be on the component device and be non-trainable")
 			}
 		})
 
@@ -883,17 +883,17 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatalf("expected BatchNorm to have (4) weights: got (%d)", len(ws))
 			}
 
-			if !ws[0].Trainable || *ws[0].Value != b || ws[0].Value != &c.Beta {
-				t.Fatal("expected BatchNorm weight (0) to be trainable, stay the same and point to 'Beta'")
+			if *ws[0].Value != b || ws[0].Value != &c.Beta || ws[0].Device != dev || !ws[0].Trainable {
+				t.Fatal("expected BatchNorm weight (0) to stay the same, point to 'Beta', be on the component device and be trainable")
 			}
-			if !ws[1].Trainable || *ws[1].Value != g || ws[1].Value != &c.Gamma {
-				t.Fatal("expected BatchNorm weight (1) to be trainable, stay the same and point to 'Gamma'")
+			if *ws[1].Value != g || ws[1].Value != &c.Gamma || ws[1].Device != dev || !ws[1].Trainable {
+				t.Fatal("expected BatchNorm weight (1) to stay the same, point to 'Gamma', be on the component device and be trainable")
 			}
-			if ws[2].Trainable || *ws[2].Value != mm || ws[2].Value != &c.MovingMean {
-				t.Fatal("expected BatchNorm weight (2) to be non-trainable, stay the same and point to 'MovingMean'")
+			if *ws[2].Value != mm || ws[2].Value != &c.MovingMean || ws[2].Device != dev || ws[2].Trainable {
+				t.Fatal("expected BatchNorm weight (2) to stay the same, point to 'MovingMean', be on the component device and be non-trainable")
 			}
-			if ws[3].Trainable || *ws[3].Value != mv || ws[3].Value != &c.MovingVar {
-				t.Fatal("expected BatchNorm weight (3) to be non-trainable, stay the same and point to 'MovingVar'")
+			if *ws[3].Value != mv || ws[3].Value != &c.MovingVar || ws[3].Device != dev || ws[3].Trainable {
+				t.Fatal("expected BatchNorm weight (3) to stay the same, point to 'MovingVar', be on the component device and be non-trainable")
 			}
 		})
 
@@ -961,17 +961,17 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatalf("expected BatchNorm to have (4) weights: got (%d)", len(ws))
 			}
 
-			if !ws[0].Trainable || *ws[0].Value != b || ws[0].Value != &c.Beta {
-				t.Fatal("expected BatchNorm weight (0) to be trainable, stay the same and point to 'Beta'")
+			if *ws[0].Value != b || ws[0].Value != &c.Beta || ws[0].Device != dev || !ws[0].Trainable {
+				t.Fatal("expected BatchNorm weight (0) to stay the same, point to 'Beta', be on the component device and be trainable")
 			}
-			if !ws[1].Trainable || *ws[1].Value != g || ws[1].Value != &c.Gamma {
-				t.Fatal("expected BatchNorm weight (1) to be trainable, stay the same and point to 'Gamma'")
+			if *ws[1].Value != g || ws[1].Value != &c.Gamma || ws[1].Device != dev || !ws[1].Trainable {
+				t.Fatal("expected BatchNorm weight (1) to stay the same, point to 'Gamma', be on the component device and be trainable")
 			}
-			if ws[2].Trainable || *ws[2].Value == mm || ws[2].Value != &c.MovingMean {
-				t.Fatal("expected BatchNorm weight (2) to be non-trainable, change and point to 'MovingMean'")
+			if *ws[2].Value == mm || ws[2].Value != &c.MovingMean || ws[2].Device != dev || ws[2].Trainable {
+				t.Fatal("expected BatchNorm weight (2) to change, point to 'MovingMean', be on the component device and be non-trainable")
 			}
-			if ws[3].Trainable || *ws[3].Value == mv || ws[3].Value != &c.MovingVar {
-				t.Fatal("expected BatchNorm weight (3) to be non-trainable, change and point to 'MovingVar'")
+			if *ws[3].Value == mv || ws[3].Value != &c.MovingVar || ws[3].Device != dev || ws[3].Trainable {
+				t.Fatal("expected BatchNorm weight (3) to change, point to 'MovingVar', be on the component device and be non-trainable")
 			}
 		})
 

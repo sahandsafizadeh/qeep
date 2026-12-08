@@ -49,10 +49,12 @@ func (c *FC) Weights() []Weight {
 	return []Weight{
 		{
 			Value:     &c.Weight,
+			Device:    c.device,
 			Trainable: true,
 		},
 		{
 			Value:     &c.Bias,
+			Device:    c.device,
 			Trainable: true,
 		},
 	}

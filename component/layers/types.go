@@ -8,5 +8,6 @@ type Initializer interface {
 
 type Weight struct {
 	Value     *tensor.Tensor
+	Device    tensor.Device
 	Trainable bool
 }

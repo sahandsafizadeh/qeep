@@ -49,18 +49,22 @@ func (c *BatchNorm) Weights() []Weight {
 	return []Weight{
 		{
 			Value:     &c.Beta,
+			Device:    c.device,
 			Trainable: true,
 		},
 		{
 			Value:     &c.Gamma,
+			Device:    c.device,
 			Trainable: true,
 		},
 		{
 			Value:     &c.MovingMean,
+			Device:    c.device,
 			Trainable: false, // not tracked
 		},
 		{
 			Value:     &c.MovingVar,
+			Device:    c.device,
 			Trainable: false, // not tracked
 		},
 	}

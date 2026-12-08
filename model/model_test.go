@@ -1970,7 +1970,7 @@ func TestModel(t *testing.T) {
 			err = m.SaveWeights(path)
 			if err == nil {
 				t.Fatal("expected error because of uninitialized weights")
-			} else if err.Error() != "Save operation failed: (Layer 1): save operation on node: Save tensor implementation validation failed: unsupported tensor implementation" {
+			} else if err.Error() != "SaveWeights operation failed: (Layer 1): save operation on node: Save tensor implementation validation failed: unsupported tensor implementation" {
 				t.Fatal("unexpected error message returned")
 			}
 		})
@@ -1999,7 +1999,7 @@ func TestModel(t *testing.T) {
 			err = m.SaveWeights(path)
 			if err == nil {
 				t.Fatal("expected error because of unwritable path")
-			} else if err.Error() != fmt.Sprintf("Save operation failed: open %s: no such file or directory", path) {
+			} else if err.Error() != fmt.Sprintf("SaveWeights operation failed: open %s: no such file or directory", path) {
 				t.Fatal("unexpected error message returned")
 			}
 		})
@@ -2018,7 +2018,7 @@ func TestModel(t *testing.T) {
 			err = m.LoadWeights(path)
 			if err == nil {
 				t.Fatal("expected error because of non-existing path")
-			} else if err.Error() != fmt.Sprintf("Load operation failed: open %s: no such file or directory", path) {
+			} else if err.Error() != fmt.Sprintf("LoadWeights operation failed: open %s: no such file or directory", path) {
 				t.Fatal("unexpected error message returned")
 			}
 		})
@@ -2042,7 +2042,7 @@ func TestModel(t *testing.T) {
 			err = m.LoadWeights(path)
 			if err == nil {
 				t.Fatal("expected error because path is not an archive")
-			} else if err.Error() != "Load operation failed: zip: not a valid zip file" {
+			} else if err.Error() != "LoadWeights operation failed: zip: not a valid zip file" {
 				t.Fatal("unexpected error message returned")
 			}
 		})
@@ -2091,7 +2091,7 @@ func TestModel(t *testing.T) {
 			err = m.LoadWeights(path)
 			if err == nil {
 				t.Fatal("expected error because of mismatching weight ids between saved and target models")
-			} else if !regexp.MustCompile(`^Load operation failed: \(Layer 2\): load operation on node: Load operation failed: open .+\.qeep: no such file or directory$`).MatchString(err.Error()) {
+			} else if !regexp.MustCompile(`^LoadWeights operation failed: \(Layer 2\): load operation on node: Load operation failed: open .+\.qeep: no such file or directory$`).MatchString(err.Error()) {
 				t.Fatal("unexpected error message returned")
 			}
 		})

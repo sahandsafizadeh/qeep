@@ -308,6 +308,22 @@ func (m *Model) enableGrad() (err error) {
 	})
 }
 
+func (m *Model) save(dir string) (err error) {
+	id := 0
+	return traverse(m.inputs, func(n *node.Node) error {
+		id++
+		return n.Save(dir, id)
+	})
+}
+
+func (m *Model) load(dir string) (err error) {
+	id := 0
+	return traverse(m.inputs, func(n *node.Node) error {
+		id++
+		return n.Load(dir, id)
+	})
+}
+
 func traverse(roots []*node.Node, applyFunc func(*node.Node) error) (err error) {
 	unconsumed := prepareTraverseStates(roots)
 

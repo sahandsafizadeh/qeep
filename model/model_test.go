@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"testing"
 
 	"github.com/sahandsafizadeh/qeep/component/initializers"
@@ -1766,6 +1767,55 @@ func TestModel(t *testing.T) {
 			if err == nil {
 				t.Fatal("expected error because path is not an archive")
 			} else if err.Error() != "Load operation failed: zip: not a valid zip file" {
+				t.Fatal("unexpected error message returned")
+			}
+		})
+
+		t.Run("FC model saved | LoadWeights onto ReLU+FC model | returns error: weight file of node not found", func(t *testing.T) {
+			prepareSourceModel := func() (m *model.Model, err error) {
+				input := stream.Input()
+				output := stream.FC(&layers.FCConfig{Outputs: 1, Device: dev})(input)
+
+				return model.NewModel(input, output, new(model.ModelConfig))
+			}
+			prepareTargetModel := func() (m *model.Model, err error) {
+				input := stream.Input()
+				p := stream.Relu()(input)
+				output := stream.FC(&layers.FCConfig{Outputs: 1, Device: dev})(p)
+
+				return model.NewModel(input, output, new(model.ModelConfig))
+			}
+
+			m, err := prepareSourceModel()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Of([][]float64{{1.}, {2.}}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = m.Predict([]tensor.Tensor{x}) // weight initialization
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			path := filepath.Join(t.TempDir(), "model.qeep")
+
+			err = m.SaveWeights(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			m, err = prepareTargetModel()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = m.LoadWeights(path)
+			if err == nil {
+				t.Fatal("expected error because of mismatching weight ids between saved and target models")
+			} else if !regexp.MustCompile(`^Load operation failed: \(Layer 2\): load operation on node: Load operation failed: open .+\.qeep: no such file or directory$`).MatchString(err.Error()) {
 				t.Fatal("unexpected error message returned")
 			}
 		})

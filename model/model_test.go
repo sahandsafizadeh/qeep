@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sync"
 	"testing"
 
 	"github.com/sahandsafizadeh/qeep/component/initializers"
@@ -1381,6 +1382,148 @@ func TestModel(t *testing.T) {
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
+		})
+
+		t.Run("1-input model with 4 parallel paths of 8 FC(->1)+Tanh pairs merged by Concat then FC(->1), all FC with W=0 B=0, MSE loss and SGD(lr=0.25), fitted for 1 epoch and saved | 256 goroutines each rebuild, LoadWeights and Predict 16 times | returns 7 for every row", func(t *testing.T) {
+			const (
+				paths = 1 << 2
+				depth = 1 << 4
+				ni    = 1 << 4
+				ng    = 1 << 8
+			)
+
+			// ----- given -----
+			prepareModel := func() (m *model.Model, err error) {
+				input := stream.Input()
+
+				branches := make([]*stream.Stream, paths)
+				for i := range paths {
+					p := input
+					for range depth / 2 { // FC + Tanh = 2 layers
+						p = stream.FC(&layers.FCConfig{
+							Outputs: 1,
+							Initializers: map[string]layers.Initializer{
+								"Weight": initializers.NewFull(&initializers.FullConfig{Value: 0.}),
+								"Bias":   initializers.NewFull(&initializers.FullConfig{Value: 0.}),
+							},
+							Device: dev,
+						})(p)
+						p = stream.Tanh()(p)
+					}
+					branches[i] = p
+				}
+
+				p := stream.Concat(&layers.ConcatConfig{Dim: 1})(branches...)
+				output := stream.FC(&layers.FCConfig{
+					Outputs: 1,
+					Initializers: map[string]layers.Initializer{
+						"Weight": initializers.NewFull(&initializers.FullConfig{Value: 0.}),
+						"Bias":   initializers.NewFull(&initializers.FullConfig{Value: 0.}),
+					},
+					Device: dev,
+				})(p)
+
+				loss := losses.NewMSE()
+
+				optim, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 0.25})
+				if err != nil {
+					return m, err
+				}
+
+				return model.NewModel(input, output, &model.ModelConfig{
+					Loss:      loss,
+					Optimizer: optim,
+				})
+			}
+
+			m, err := prepareModel()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			ix := [][]float64{
+				{-2., 1.},
+				{-1., 0.5},
+				{0., 0.},
+				{1., -0.5},
+				{2., -1.},
+				{3., 2.},
+			}
+			iy := [][]float64{
+				{6.},
+				{10.},
+				{7.},
+				{9.},
+				{8.},
+				{8.},
+			}
+
+			bg, err := batchgens.NewSimple(ix, iy, &batchgens.SimpleConfig{
+				BatchSize: 2,
+				Device:    dev,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = m.Fit(bg, nil, &model.FitConfig{Epochs: 1})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			path := filepath.Join(t.TempDir(), "model.qeep")
+
+			err = m.SaveWeights(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Of(ix, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// all weights start at 0, all paths go through tanh(0) = 0 and the final W = 0 blocks gradients.
+			// So only the final bias learns and the model is deterministic.
+			h, err := tensor.Full([]int{len(ix), 1}, 7., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- when & then -----
+			var wg sync.WaitGroup
+			for range ng {
+				wg.Go(func() {
+					m, err := prepareModel()
+					if err != nil {
+						t.Error(err)
+						return
+					}
+
+					err = m.LoadWeights(path)
+					if err != nil {
+						t.Error(err)
+						return
+					}
+
+					for range ni {
+						y, err := m.Predict([]tensor.Tensor{x})
+						if err != nil {
+							t.Error(err)
+							return
+						}
+
+						if eq, err := y.Equals(h); err != nil {
+							t.Error(err)
+							return
+						} else if !eq {
+							t.Error("expected tensors to be equal")
+							return
+						}
+					}
+				})
+			}
+			wg.Wait()
 		})
 
 		// ============================== side effects ==============================

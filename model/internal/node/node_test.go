@@ -1,6 +1,8 @@
 package node_test
 
 import (
+	"fmt"
+	"path/filepath"
 	"slices"
 	"testing"
 
@@ -509,6 +511,300 @@ func TestNode(t *testing.T) {
 			}
 		})
 
+		t.Run("Input seeding [1,1], WeightedLayer(a=3, b=2), Relu | Save() on all nodes, weights set to nil, then Load() and Forward() on all nodes | returns a=3, b=2, input=[1,1], weighted=[6,6], activation=[6,6]", func(t *testing.T) {
+			// ----- given -----
+			li := layers.NewInput()
+			li.SeedFunc = func() tensor.Tensor {
+				x, err := tensor.Full([]int{2}, 1., &tensor.Config{Device: dev})
+				if err != nil {
+					t.Fatal(err)
+				}
+				return x
+			}
+
+			lw, err := newSimpleWeightedLayer(&tensor.Config{
+				Device:    dev,
+				GradTrack: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			la := activations.NewRelu()
+
+			ni := node.NewNode(li)
+			nw := node.NewNode(lw)
+			na := node.NewNode(la)
+
+			ni.AddChild(nw)
+			nw.AddParent(ni)
+			nw.AddChild(na)
+			na.AddParent(nw)
+
+			ni.SetNLayer(0)
+			nw.SetNLayer(1)
+			na.SetNLayer(2)
+
+			// ----- when -----
+			dir := t.TempDir()
+
+			if err := ni.Save(dir, 0); err != nil {
+				t.Fatal(err)
+			}
+			if err := nw.Save(dir, 1); err != nil {
+				t.Fatal(err)
+			}
+			if err := na.Save(dir, 2); err != nil {
+				t.Fatal(err)
+			}
+
+			lw.a = nil
+			lw.b = nil
+
+			if err := ni.Load(dir, 0); err != nil {
+				t.Fatal(err)
+			}
+			if err := nw.Load(dir, 1); err != nil {
+				t.Fatal(err)
+			}
+			if err := na.Load(dir, 2); err != nil {
+				t.Fatal(err)
+			}
+
+			if err := ni.Forward(); err != nil {
+				t.Fatal(err)
+			}
+			if err := nw.Forward(); err != nil {
+				t.Fatal(err)
+			}
+			if err := na.Forward(); err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- then -----
+			h, err := tensor.Full([]int{2}, 3., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if eq, err := lw.a.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+
+			h, err = tensor.Full([]int{2}, 2., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if eq, err := lw.b.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+
+			h, err = tensor.Full([]int{2}, 1., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if eq, err := ni.Result().Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+
+			h, err = tensor.Full([]int{2}, 6., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if eq, err := nw.Result().Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+
+			h, err = tensor.Full([]int{2}, 6., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if eq, err := na.Result().Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
+		t.Run("Input seeding [1,1], WeightedLayer(a=3, b=2) optimized to a=2, Relu | Save() then weights set to nil then Load() then DisableGrad() then Forward() on all nodes | expected a=2 and b=2 restored, with input=[1,1], weighted=[5,5], activation=[5,5]", func(t *testing.T) {
+			// ----- given -----
+			li := layers.NewInput()
+			li.SeedFunc = func() tensor.Tensor {
+				x, err := tensor.Full([]int{2}, 1., &tensor.Config{Device: dev})
+				if err != nil {
+					t.Fatal(err)
+				}
+				return x
+			}
+
+			lw, err := newSimpleWeightedLayer(&tensor.Config{
+				Device:    dev,
+				GradTrack: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			la := activations.NewRelu()
+
+			optim, err := optimizers.NewSGD(&optimizers.SGDConfig{LearningRate: 1.})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			ni := node.NewNode(li)
+			nw := node.NewNode(lw)
+			na := node.NewNode(la)
+
+			ni.AddChild(nw)
+			nw.AddParent(ni)
+			nw.AddChild(na)
+			na.AddParent(nw)
+
+			ni.SetNLayer(0)
+			nw.SetNLayer(1)
+			na.SetNLayer(2)
+
+			if err := ni.EnableGrad(); err != nil {
+				t.Fatal(err)
+			}
+			if err := nw.EnableGrad(); err != nil {
+				t.Fatal(err)
+			}
+			if err := na.EnableGrad(); err != nil {
+				t.Fatal(err)
+			}
+
+			if err := ni.Forward(); err != nil {
+				t.Fatal(err)
+			}
+			if err := nw.Forward(); err != nil {
+				t.Fatal(err)
+			}
+			if err := na.Forward(); err != nil {
+				t.Fatal(err)
+			}
+
+			err = tensor.BackPropagate(na.Result())
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if err := ni.Optimize(optim); err != nil {
+				t.Fatal(err)
+			}
+			if err := nw.Optimize(optim); err != nil {
+				t.Fatal(err)
+			}
+			if err := na.Optimize(optim); err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- when -----
+			dir := t.TempDir()
+
+			if err := ni.Save(dir, 0); err != nil {
+				t.Fatal(err)
+			}
+			if err := nw.Save(dir, 1); err != nil {
+				t.Fatal(err)
+			}
+			if err := na.Save(dir, 2); err != nil {
+				t.Fatal(err)
+			}
+
+			lw.a = nil
+			lw.b = nil
+
+			if err := ni.Load(dir, 0); err != nil {
+				t.Fatal(err)
+			}
+			if err := nw.Load(dir, 1); err != nil {
+				t.Fatal(err)
+			}
+			if err := na.Load(dir, 2); err != nil {
+				t.Fatal(err)
+			}
+
+			if err := ni.DisableGrad(); err != nil {
+				t.Fatal(err)
+			}
+			if err := nw.DisableGrad(); err != nil {
+				t.Fatal(err)
+			}
+			if err := na.DisableGrad(); err != nil {
+				t.Fatal(err)
+			}
+
+			if err := ni.Forward(); err != nil {
+				t.Fatal(err)
+			}
+			if err := nw.Forward(); err != nil {
+				t.Fatal(err)
+			}
+			if err := na.Forward(); err != nil {
+				t.Fatal(err)
+			}
+
+			// ----- then -----
+			h, err := tensor.Full([]int{2}, 2., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if eq, err := lw.a.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+
+			h, err = tensor.Full([]int{2}, 2., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if eq, err := lw.b.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+
+			h, err = tensor.Full([]int{2}, 1., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if eq, err := ni.Result().Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+
+			h, err = tensor.Full([]int{2}, 5., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if eq, err := nw.Result().Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+
+			h, err = tensor.Full([]int{2}, 5., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if eq, err := na.Result().Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
 		// ============================== validations ==============================
 
 		t.Run("FC node with 2 parent inputs | Forward() | returns error: expected exactly one input tensor", func(t *testing.T) {
@@ -607,14 +903,53 @@ func TestNode(t *testing.T) {
 				t.Fatal("unexpected error message returned")
 			}
 		})
+
+		t.Run("WeightedLayer node with non-existing directory | Save() | returns error: no such file or directory", func(t *testing.T) {
+			lw, err := newSimpleWeightedLayer(&tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			nw := node.NewNode(lw)
+
+			dir := filepath.Join(t.TempDir(), "missing-dir")
+			path := filepath.Join(dir, "0_0.qeep")
+
+			err = nw.Save(dir, 0)
+			if err == nil {
+				t.Fatal("expected error because of unwritable path")
+			} else if err.Error() != fmt.Sprintf("save operation on node: Save operation failed: open %s: no such file or directory", path) {
+				t.Fatal("unexpected error message returned")
+			}
+		})
+
+		t.Run("WeightedLayer node with non-existing directory | Load() | returns error: no such file or directory", func(t *testing.T) {
+			lw, err := newSimpleWeightedLayer(&tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			nw := node.NewNode(lw)
+
+			dir := filepath.Join(t.TempDir(), "missing-dir")
+			path := filepath.Join(dir, "0_0.qeep")
+
+			err = nw.Load(dir, 0)
+			if err == nil {
+				t.Fatal("expected error because of non-existing path")
+			} else if err.Error() != fmt.Sprintf("load operation on node: Load operation failed: open %s: no such file or directory", path) {
+				t.Fatal("unexpected error message returned")
+			}
+		})
 	})
 }
 
 /* ----- helpers ----- */
 
 type simple2DWeightedLayer struct {
-	a tensor.Tensor
-	b tensor.Tensor
+	a   tensor.Tensor
+	b   tensor.Tensor
+	dev tensor.Device
 }
 
 func newSimpleWeightedLayer(conf *tensor.Config) (c *simple2DWeightedLayer, err error) {
@@ -628,7 +963,7 @@ func newSimpleWeightedLayer(conf *tensor.Config) (c *simple2DWeightedLayer, err 
 		return c, err
 	}
 
-	return &simple2DWeightedLayer{a: a, b: b}, nil
+	return &simple2DWeightedLayer{a, b, conf.Device}, nil
 }
 
 func (c *simple2DWeightedLayer) Forward(xs ...tensor.Tensor) (y tensor.Tensor, err error) {
@@ -649,7 +984,15 @@ func (c *simple2DWeightedLayer) Forward(xs ...tensor.Tensor) (y tensor.Tensor, e
 
 func (c *simple2DWeightedLayer) Weights() []layers.Weight {
 	return []layers.Weight{
-		{Value: &c.a, Trainable: true},
-		{Value: &c.b, Trainable: false},
+		{
+			Value:     &c.a,
+			Device:    c.dev,
+			Trainable: true,
+		},
+		{
+			Value:     &c.b,
+			Device:    c.dev,
+			Trainable: false,
+		},
 	}
 }

@@ -113,9 +113,7 @@ func (m *Model) Fit(
 	return nil
 }
 
-// todo: add docs
 // SaveWeights writes every weight of the model to a single archive at path (conventionally with the .qeep extension).
-// Weights are lazily initialized; therefore, the model must have run Predict or Fit at least once.
 func (m *Model) SaveWeights(path string) (err error) {
 	err = m.saveWeights(path)
 	if err != nil {

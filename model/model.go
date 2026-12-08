@@ -123,11 +123,8 @@ func (m *Model) SaveWeights(path string) (err error) {
 	return nil
 }
 
-// todo: add docs
-// LoadWeights replaces the model's weights with those written by Save to path.
-// The model must be built by the same source as the saved one, since weights are matched by topology.
-// Each weight is restored on the device its layer was configured with.
-// If loading fails midway, weights restored so far are kept.
+// LoadWeights loads the weights saved at path by SaveWeights method.
+// Behavior is undefined if the model's topology differs from the saved one. A failed load may be partial.
 func (m *Model) LoadWeights(path string) (err error) {
 	err = m.loadWeights(path)
 	if err != nil {

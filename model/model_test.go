@@ -134,7 +134,7 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("residual/skip connection over a non-leaf | Predict | returns 2x", func(t *testing.T) {
+		t.Run("residual (skip) connection over a non-leaf | Predict | returns 2x", func(t *testing.T) {
 			// ----- given -----
 			input := stream.Input()
 			p := stream.Relu()(input)

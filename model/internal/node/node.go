@@ -124,14 +124,14 @@ func (n *Node) EnableGrad() (err error) {
 	return nil
 }
 
-func (n *Node) Save(dir string, nodeID int) (err error) {
+func (n *Node) Save(dir string, nodeIdx int) (err error) {
 	wl, ok := n.layer.(contract.WeightedLayer)
 	if !ok {
 		return nil
 	}
 
 	for i, w := range wl.Weights() {
-		path := buildWeightPath(dir, nodeID, i)
+		path := buildWeightPath(dir, nodeIdx, i)
 
 		err = tensor.Save(*w.Value, path)
 		if err != nil {
@@ -142,14 +142,14 @@ func (n *Node) Save(dir string, nodeID int) (err error) {
 	return nil
 }
 
-func (n *Node) Load(dir string, nodeID int) (err error) {
+func (n *Node) Load(dir string, nodeIdx int) (err error) {
 	wl, ok := n.layer.(contract.WeightedLayer)
 	if !ok {
 		return nil
 	}
 
 	for i, w := range wl.Weights() {
-		path := buildWeightPath(dir, nodeID, i)
+		path := buildWeightPath(dir, nodeIdx, i)
 
 		*w.Value, err = tensor.Load(path, &tensor.Config{
 			Device:    w.Device,
@@ -165,6 +165,6 @@ func (n *Node) Load(dir string, nodeID int) (err error) {
 
 /* ----- helpers ----- */
 
-func buildWeightPath(dir string, nodeID int, weightIdx int) string {
-	return filepath.Join(dir, fmt.Sprintf("%d_%d.qeep", nodeID, weightIdx))
+func buildWeightPath(dir string, nodeIdx int, weightIdx int) string {
+	return filepath.Join(dir, fmt.Sprintf("%d_%d.qeep", nodeIdx, weightIdx))
 }

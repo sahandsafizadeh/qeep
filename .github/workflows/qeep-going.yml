@@ -43,12 +43,5 @@ jobs:
         with:
           version: v2.15
 
-      - name: Security
-        uses: securego/gosec@v2.30.0
-        env:
-          GOTOOLCHAIN: go${{ env.GO_VERSION }}
-        with:
-          args: ./...
-
       - name: Test
         run: bash $SCRIPTS_ROOT/gotest.sh

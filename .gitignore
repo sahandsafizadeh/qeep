@@ -4,8 +4,9 @@
 # shared libraries
 lib/
 
-# dataset files
+# dataset/model files
 *.csv
+*.qeep
 
 # coverage/profile output files
 *.out

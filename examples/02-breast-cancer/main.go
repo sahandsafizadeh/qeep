@@ -22,9 +22,12 @@ const (
 )
 
 const (
+	dev = tensor.CPU
+)
+
+const (
 	batchSize = 32
 	epochs    = 200
-	dev       = tensor.CPU
 )
 
 func main() {

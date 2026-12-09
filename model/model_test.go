@@ -1390,7 +1390,7 @@ func TestModel(t *testing.T) {
 			}
 		})
 
-		t.Run("1-input model with 4 parallel paths of 8 FC(->1)+Tanh pairs merged by Concat then FC(->1), all FC with W=0 B=0, MSE loss and SGD(lr=0.25), fitted for 1 epoch and saved | 256 goroutines each rebuild, LoadWeights and Predict 16 times | returns 7 for every row", func(t *testing.T) {
+		t.Run("1-input model with 4 parallel paths of 8 FC(->1)+Tanh pairs merged by Concat then FC(->1), all FC with W=0 B=0, MSE loss and SGD(lr=0.25), fitted for 1 epoch and saved | 16 goroutines each rebuild, LoadWeights and Predict 16 times | returns 7 for every row", func(t *testing.T) {
 			const (
 				paths = 1 << 2
 				depth = 1 << 4

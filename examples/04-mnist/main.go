@@ -27,9 +27,13 @@ const (
 )
 
 const (
+	modelFileAddress = "mnist_model.qeep"
+	dev              = tensor.CPU
+)
+
+const (
 	batchSize = 64
 	epochs    = 5
-	dev       = tensor.CPU
 )
 
 func main() {
@@ -51,9 +55,23 @@ func run() (result map[string]float64, err error) {
 		return result, err
 	}
 
-	mnistModel, err := prepareModel()
+	err = train(trainBatchGen, validBatchGen)
 	if err != nil {
 		return result, err
+	}
+
+	result, err = infer(testBatchGen)
+	if err != nil {
+		return result, err
+	}
+
+	return result, nil
+}
+
+func train(trainBatchGen, validBatchGen model.BatchGenerator) (err error) {
+	mnistModel, err := prepareModel()
+	if err != nil {
+		return err
 	}
 
 	err = mnistModel.Fit(trainBatchGen, validBatchGen, &model.FitConfig{
@@ -64,6 +82,25 @@ func run() (result map[string]float64, err error) {
 			}),
 		},
 	})
+	if err != nil {
+		return err
+	}
+
+	err = mnistModel.SaveWeights(modelFileAddress)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func infer(testBatchGen model.BatchGenerator) (result map[string]float64, err error) {
+	mnistModel, err := prepareModel()
+	if err != nil {
+		return result, err
+	}
+
+	err = mnistModel.LoadWeights(modelFileAddress)
 	if err != nil {
 		return result, err
 	}

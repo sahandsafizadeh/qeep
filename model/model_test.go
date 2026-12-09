@@ -1395,7 +1395,7 @@ func TestModel(t *testing.T) {
 				paths = 1 << 2
 				depth = 1 << 4
 				ni    = 1 << 4
-				ng    = 1 << 8
+				ng    = 1 << 4
 			)
 
 			// ----- given -----

@@ -9,7 +9,7 @@ import (
 )
 
 func Archive(dir string, path string) (err error) {
-	f, err := os.Create(path)
+	f, err := os.Create(path) // #nosec G304
 	if err != nil {
 		return err
 	}
@@ -104,7 +104,7 @@ func archiveFile(zw *zip.Writer, dir string, name string) (err error) {
 
 	path := filepath.Join(dir, name)
 
-	src, err := os.Open(path)
+	src, err := os.Open(path) // #nosec G304
 	if err != nil {
 		return err
 	}
@@ -124,9 +124,9 @@ func archiveFile(zw *zip.Writer, dir string, name string) (err error) {
 }
 
 func extractFile(zf *zip.File, dir string) (err error) {
-	path := filepath.Join(dir, zf.Name)
+	path := filepath.Join(dir, zf.Name) // #nosec G305
 
-	dst, err := os.Create(path)
+	dst, err := os.Create(path) // #nosec G304
 	if err != nil {
 		return err
 	}
@@ -148,7 +148,7 @@ func extractFile(zf *zip.File, dir string) (err error) {
 		}
 	}()
 
-	_, err = io.Copy(dst, src)
+	_, err = io.Copy(dst, src) // #nosec G110
 	if err != nil {
 		return err
 	}

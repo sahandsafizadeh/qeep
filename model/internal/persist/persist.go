@@ -84,7 +84,7 @@ func writeModelArchive(f *os.File, dir string) (err error) {
 func extractModelArchive(zr *zip.Reader, dir string) (err error) {
 	for _, zf := range zr.File {
 		if !zf.Mode().IsRegular() {
-			return fmt.Errorf("unexpected archive entry: expected a regular file")
+			return fmt.Errorf("unexpected archive entry %q: expected a regular file", zf.Name)
 		}
 
 		err = extractFile(zf, dir)

@@ -23,6 +23,10 @@ const (
 )
 
 const (
+	dev = tensor.CPU
+)
+
+const (
 	batchSize = 16
 	epochs    = 50
 )

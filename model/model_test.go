@@ -691,11 +691,17 @@ func TestModel(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			x1, err := tensor.Of([][]float64{{1., 2., 3.}, {0., 0., 1.}}, &tensor.Config{Device: dev})
+			x1, err := tensor.Of([][]float64{
+				{1., 2., 3.},
+				{0., 0., 1.},
+			}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			x2, err := tensor.Of([][]float64{{1., 1., 1.}, {-1., 0., 2.}}, &tensor.Config{Device: dev})
+			x2, err := tensor.Of([][]float64{
+				{1., 1., 1.},
+				{-1., 0., 2.},
+			}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -1251,7 +1257,7 @@ func TestModel(t *testing.T) {
 
 		// ============================== extra functionalities ==============================
 
-		t.Run("large 1-input model with 16 parallel paths of 128 FC(->1)+Tanh pairs merged by Concat then FC(->1), all FC with W=0 B=0, MSE loss and SGD(lr=0.25), fitted for 1 epoch with MSE-metric validation | SaveWeights then LoadWeights on a rebuilt model and Predict | returns 7 for every row", func(t *testing.T) {
+		t.Run("large 1-input model with 16 parallel paths of 128 FC(->1)+Tanh pairs merged by Concat then FC(->1), all FC with W=0 B=0, MSE loss and SGD(lr=0.25), fitted for 1 epoch | SaveWeights then LoadWeights on a rebuilt model and Predict | returns 7 for every row", func(t *testing.T) {
 			const (
 				paths = 1 << 4
 				depth = 1 << 8
@@ -2071,6 +2077,7 @@ func TestModel(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+
 			_, err = m.Predict([]tensor.Tensor{x}) // weight initialization
 			if err != nil {
 				t.Fatal(err)

@@ -145,4 +145,4 @@ go run -tags=cuda .
 
 ## License
 
-The **qeep** project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for details.
+The qeep project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for details.

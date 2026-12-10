@@ -19,13 +19,13 @@ Welcome to **qeep** (pronounced /kēp/)! This project implements a **deep learni
 Navigate to your project directory and clone the qeep repository:
 
 ```bash
-git clone --branch v0.7.0 --depth 1 https://github.com/sahandsafizadeh/qeep
+git clone --branch v0.7.1 --depth 1 https://github.com/sahandsafizadeh/qeep
 ```
 
 Ensure that you have [Go](https://go.dev/dl/) installed. Then, link the local qeep package to your project using _Go modules_:
 
 ```bash
-go mod edit -require=github.com/sahandsafizadeh/qeep@v0.7.0
+go mod edit -require=github.com/sahandsafizadeh/qeep@v0.7.1
 go mod edit -replace=github.com/sahandsafizadeh/qeep=./qeep
 go mod tidy
 ```

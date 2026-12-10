@@ -19,6 +19,9 @@ type NormalConfig struct {
 const NormalDefaultMean = 0.
 const NormalDefaultStdDev = 0.05
 
+// NewNormal returns a Normal initializer,
+// which draws values from a normal distribution with the configured Mean and StdDev.
+// A nil conf selects the defaults.
 func NewNormal(conf *NormalConfig) (c *Normal, err error) {
 	conf, err = toValidNormalConfig(conf)
 	if err != nil {

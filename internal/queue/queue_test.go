@@ -8,16 +8,16 @@ import (
 
 func TestQueue(t *testing.T) {
 
-	// ============================== main paths ==============================
+	// ============================== main functionalities ==============================
 
-	t.Run("new queue / IsEmpty() / returns true", func(t *testing.T) {
+	t.Run("new queue | IsEmpty() | returns true", func(t *testing.T) {
 		q := queue.NewQueue[int]()
 		if !q.IsEmpty() {
 			t.Fatal("expected queue to be empty")
 		}
 	})
 
-	t.Run("queue with one enqueued item / IsEmpty() / returns false", func(t *testing.T) {
+	t.Run("queue with one enqueued item | IsEmpty() | returns false", func(t *testing.T) {
 		q := queue.NewQueue[int]()
 		q.Enqueue(1)
 		if q.IsEmpty() {
@@ -25,7 +25,7 @@ func TestQueue(t *testing.T) {
 		}
 	})
 
-	t.Run("queue with one enqueued item / Dequeue() / returns that item", func(t *testing.T) {
+	t.Run("queue with one enqueued item | Dequeue() | returns that item", func(t *testing.T) {
 		q := queue.NewQueue[int]()
 		q.Enqueue(1)
 		if val := q.Dequeue(); val != 1 {
@@ -33,7 +33,7 @@ func TestQueue(t *testing.T) {
 		}
 	})
 
-	t.Run("queue with multiple batches enqueued / Dequeue() repeatedly / returns items in FIFO order", func(t *testing.T) {
+	t.Run("queue with multiple batches enqueued | Dequeue() repeatedly | returns items in FIFO order", func(t *testing.T) {
 		q := queue.NewQueue[int]()
 		q.Enqueue(2, 3, 4)
 		q.Enqueue(5, 6)
@@ -47,7 +47,7 @@ func TestQueue(t *testing.T) {
 		}
 	})
 
-	t.Run("drained queue / IsEmpty() / returns true", func(t *testing.T) {
+	t.Run("drained queue | IsEmpty() | returns true", func(t *testing.T) {
 		q := queue.NewQueue[int]()
 		q.Enqueue(1)
 		q.Dequeue()
@@ -56,9 +56,9 @@ func TestQueue(t *testing.T) {
 		}
 	})
 
-	// ============================== error handling ==============================
+	// ============================== validations ==============================
 
-	t.Run("empty queue / Dequeue() / panics", func(t *testing.T) {
+	t.Run("empty queue | Dequeue() | panics", func(t *testing.T) {
 		q := queue.NewQueue[int]()
 
 		defer func() {

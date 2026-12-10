@@ -6,10 +6,10 @@ import (
 	"github.com/sahandsafizadeh/qeep/tensor"
 )
 
-// MSE is mean squared error loss. Used for regression.
 type MSE struct {
 }
 
+// NewMSE returns a mean squared error MSE loss, used for regression.
 func NewMSE() *MSE {
 	return new(MSE)
 }

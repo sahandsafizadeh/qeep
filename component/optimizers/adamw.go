@@ -7,7 +7,6 @@ import (
 	"github.com/sahandsafizadeh/qeep/tensor"
 )
 
-// AdamW implements Adam with decoupled weight decay regularization.
 type AdamW struct {
 	learningRate float64
 	weightDecay  float64
@@ -35,6 +34,8 @@ const (
 	AdamWDefaultEps          = 1e-8
 )
 
+// NewAdamW returns an AdamW optimizer with decoupled weight decay.
+// A nil config or zero-valued fields fall back to the defaults.
 func NewAdamW(conf *AdamWConfig) (c *AdamW, err error) {
 	conf, err = toValidAdamWConfig(conf)
 	if err != nil {
@@ -140,10 +141,7 @@ func (c *AdamW) toUntrackedFull(x tensor.Tensor, value float64) (y tensor.Tensor
 	dev := x.Device()
 	dims := x.Shape()
 
-	return tensor.Full(dims, value, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	return tensor.Full(dims, value, &tensor.Config{Device: dev})
 }
 
 func toValidAdamWConfig(iconf *AdamWConfig) (conf *AdamWConfig, err error) {

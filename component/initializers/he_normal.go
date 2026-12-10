@@ -15,6 +15,8 @@ type HeNormalConfig struct {
 	FanIn int
 }
 
+// NewHeNormal returns a HeNormal initializer,
+// which draws values from a normal distribution with mean 0 and standard deviation sqrt(2 / FanIn).
 func NewHeNormal(conf *HeNormalConfig) (c *HeNormal, err error) {
 	conf, err = toValidHeNormalConfig(conf)
 	if err != nil {

@@ -11,133 +11,130 @@ import (
 func TestAccuracy(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
-		t.Run("Accuracy (non-one-hot) / Result() before any accumulation / result is NaN", func(t *testing.T) {
-			metric := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: false})
+		t.Run("NewAccuracy(OneHotMode=false) | Result() | returns NaN", func(t *testing.T) {
+			c := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: false})
 
-			result := metric.Result()
-			if !math.IsNaN(result) {
-				t.Fatalf("expected result to be (NaN): got (%f)", result)
+			if y := c.Result(); !math.IsNaN(y) {
+				t.Fatalf("expected result to be (NaN): got (%f)", y)
 			}
 		})
 
-		t.Run("Accuracy (non-one-hot) / Accumulate([[0]] yp, [[0]] yt) / result near 1", func(t *testing.T) {
-			metric := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: false})
+		t.Run("NewAccuracy(OneHotMode=false) | Accumulate(yp=[[0]], yt=[[0]]) then Result() | returns 1", func(t *testing.T) {
+			c := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: false})
 
-			yp, err := tensor.Of([][]float64{{0.}}, &tensor.Config{Device: dev})
+			xp, err := tensor.Of([][]float64{{0.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			yt, err := tensor.Of([][]float64{{0.}}, &tensor.Config{Device: dev})
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			err = metric.Accumulate(yp, yt)
+			xt, err := tensor.Of([][]float64{{0.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if res := metric.Result(); res != 1. {
-				t.Fatalf("expected result to be (1): got (%f)", res)
+			err = c.Accumulate(xp, xt)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if y := c.Result(); y != 1. {
+				t.Fatalf("expected result to be (1): got (%f)", y)
 			}
 		})
 
-		t.Run("Accuracy (non-one-hot) / Accumulate([[0]] yp, [[0]] yt) then Accumulate([[0.1],[0.8],[0.5],[0.4999]] yp, [[0],[0],[0],[0]] yt) / result near 0.6", func(t *testing.T) {
-			metric := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: false})
+		t.Run("NewAccuracy(OneHotMode=false) | Accumulate(yp=[[0]], yt=[[0]]) then Accumulate(yp=[[0.1],[0.8],[0.5],[0.4999]], yt=[[0],[0],[0],[0]]) then Result() | returns 0.6", func(t *testing.T) {
+			c := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: false})
 
-			yp, err := tensor.Of([][]float64{{0.}}, &tensor.Config{Device: dev})
+			xp, err := tensor.Of([][]float64{{0.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			yt, err := tensor.Of([][]float64{{0.}}, &tensor.Config{Device: dev})
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			err = metric.Accumulate(yp, yt)
+			xt, err := tensor.Of([][]float64{{0.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			yp, err = tensor.Of([][]float64{{0.1}, {0.8}, {0.5}, {0.4999}}, &tensor.Config{Device: dev})
-			if err != nil {
-				t.Fatal(err)
-			}
-			yt, err = tensor.Of([][]float64{{0.}, {0.}, {0.}, {0.}}, &tensor.Config{Device: dev})
+			err = c.Accumulate(xp, xt)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			err = metric.Accumulate(yp, yt)
+			xp, err = tensor.Of([][]float64{{0.1}, {0.8}, {0.5}, {0.4999}}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			xt, err = tensor.Of([][]float64{{0.}, {0.}, {0.}, {0.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if res := metric.Result(); res != 0.6 {
-				t.Fatalf("expected result to be (0.6): got (%f)", res)
+			err = c.Accumulate(xp, xt)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if y := c.Result(); y != 0.6 {
+				t.Fatalf("expected result to be (0.6): got (%f)", y)
 			}
 		})
 
-		t.Run("Accuracy (one-hot) / Result() before any accumulation / result is NaN", func(t *testing.T) {
-			metric := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: true})
+		t.Run("NewAccuracy(OneHotMode=true) | Result() | returns NaN", func(t *testing.T) {
+			c := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: true})
 
-			result := metric.Result()
-
-			if !math.IsNaN(result) {
-				t.Fatalf("expected result to be (NaN): got (%f)", result)
+			if y := c.Result(); !math.IsNaN(y) {
+				t.Fatalf("expected result to be (NaN): got (%f)", y)
 			}
 		})
 
-		t.Run("Accuracy (one-hot) / Accumulate([[1]] yp, [[1]] yt) / result near 1", func(t *testing.T) {
-			metric := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: true})
+		t.Run("NewAccuracy(OneHotMode=true) | Accumulate(yp=[[1]], yt=[[1]]) then Result() | returns 1", func(t *testing.T) {
+			c := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: true})
 
-			yp, err := tensor.Of([][]float64{
+			xp, err := tensor.Of([][]float64{
 				{1.},
 			}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			yt, err := tensor.Of([][]float64{
-				{1.},
-			}, &tensor.Config{Device: dev})
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			err = metric.Accumulate(yp, yt)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if res := metric.Result(); res != 1. {
-				t.Fatalf("expected result to be (1): got (%f)", res)
-			}
-		})
-
-		t.Run("Accuracy (one-hot) / Accumulate([[1]] yp, [[1]] yt) then Accumulate([[0.1,0.9],[0.8,0.2],[0.7,0.3]] yp, [[0,1],[0,1],[0,1]] yt) / result near 0.5", func(t *testing.T) {
-			metric := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: true})
-
-			yp, err := tensor.Of([][]float64{
-				{1.},
-			}, &tensor.Config{Device: dev})
-			if err != nil {
-				t.Fatal(err)
-			}
-			yt, err := tensor.Of([][]float64{
+			xt, err := tensor.Of([][]float64{
 				{1.},
 			}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			err = metric.Accumulate(yp, yt)
+			err = c.Accumulate(xp, xt)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			yp, err = tensor.Of([][]float64{
+			if y := c.Result(); y != 1. {
+				t.Fatalf("expected result to be (1): got (%f)", y)
+			}
+		})
+
+		t.Run("NewAccuracy(OneHotMode=true) | Accumulate(yp=[[1]], yt=[[1]]) then Accumulate(yp=[[0.1,0.9],[0.8,0.2],[0.7,0.3]], yt=[[0,1],[0,1],[0,1]]) then Result() | returns 0.5", func(t *testing.T) {
+			c := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: true})
+
+			xp, err := tensor.Of([][]float64{
+				{1.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			xt, err := tensor.Of([][]float64{
+				{1.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = c.Accumulate(xp, xt)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			xp, err = tensor.Of([][]float64{
 				{0.1, 0.9},
 				{0.8, 0.2},
 				{0.7, 0.3},
@@ -145,7 +142,7 @@ func TestAccuracy(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			yt, err = tensor.Of([][]float64{
+			xt, err = tensor.Of([][]float64{
 				{0., 1.},
 				{0., 1.},
 				{0., 1.},
@@ -154,38 +151,38 @@ func TestAccuracy(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			err = metric.Accumulate(yp, yt)
+			err = c.Accumulate(xp, xt)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if res := metric.Result(); res != 0.5 {
-				t.Fatalf("expected result to be (0.5): got (%f)", res)
+			if y := c.Result(); y != 0.5 {
+				t.Fatalf("expected result to be (0.5): got (%f)", y)
 			}
 		})
 
-		t.Run("Accuracy (one-hot) / Accumulate([[1]] yp, [[1]] yt) then Accumulate 3x2 then Accumulate 4x4 / result near 0.375", func(t *testing.T) {
-			metric := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: true})
+		t.Run("NewAccuracy(OneHotMode=true) | Accumulate(yp=[[1]], yt=[[1]]) then Accumulate(yp=[[0.1,0.9],[0.8,0.2],[0.7,0.3]], yt=[[0,1],[0,1],[0,1]]) then Accumulate(yp=[4,4] batch, yt=[4,4] one-hot) then Result() | returns 0.375", func(t *testing.T) {
+			c := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: true})
 
-			yp, err := tensor.Of([][]float64{
+			xp, err := tensor.Of([][]float64{
 				{1.},
 			}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			yt, err := tensor.Of([][]float64{
+			xt, err := tensor.Of([][]float64{
 				{1.},
 			}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			err = metric.Accumulate(yp, yt)
+			err = c.Accumulate(xp, xt)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			yp, err = tensor.Of([][]float64{
+			xp, err = tensor.Of([][]float64{
 				{0.1, 0.9},
 				{0.8, 0.2},
 				{0.7, 0.3},
@@ -193,7 +190,7 @@ func TestAccuracy(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			yt, err = tensor.Of([][]float64{
+			xt, err = tensor.Of([][]float64{
 				{0., 1.},
 				{0., 1.},
 				{0., 1.},
@@ -202,12 +199,12 @@ func TestAccuracy(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			err = metric.Accumulate(yp, yt)
+			err = c.Accumulate(xp, xt)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			yp, err = tensor.Of([][]float64{
+			xp, err = tensor.Of([][]float64{
 				{0.2, 0.2, 0.2, 0.4},
 				{0.6, 0.1, 0.1, 0.2},
 				{0.1, 0.3, 0.1, 0.5},
@@ -216,7 +213,7 @@ func TestAccuracy(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			yt, err = tensor.Of([][]float64{
+			xt, err = tensor.Of([][]float64{
 				{0., 0., 0., 1.},
 				{0., 0., 1., 0.},
 				{0., 1., 0., 0.},
@@ -226,31 +223,98 @@ func TestAccuracy(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			err = metric.Accumulate(yp, yt)
+			err = c.Accumulate(xp, xt)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if res := metric.Result(); res != 0.375 {
-				t.Fatalf("expected result to be (0.375): got (%f)", res)
+			if y := c.Result(); y != 0.375 {
+				t.Fatalf("expected result to be (0.375): got (%f)", y)
+			}
+		})
+
+		// ============================== extra functionalities ==============================
+
+		t.Run("large [2^20,3] tensors filled with yp=-1000, yt=1000 | Accuracy{OneHotMode: true} Accumulate then Result() | returns 1", func(t *testing.T) {
+			n := 1 << 20
+
+			c := metrics.NewAccuracy(&metrics.AccuracyConfig{OneHotMode: true})
+
+			xp, err := tensor.Full([]int{n, 3}, -1000., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			xt, err := tensor.Full([]int{n, 3}, 1000., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = c.Accumulate(xp, xt)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if y := c.Result(); y != 1. {
+				t.Fatalf("expected result to be (1): got (%f)", y)
+			}
+		})
+
+		// ============================== side effects ==============================
+
+		t.Run("NewAccuracy(conf{OneHotMode: false}) | conf.OneHotMode = true then Accumulate([2,1] distinct values) again | returns same Result() as before config change", func(t *testing.T) {
+			conf := &metrics.AccuracyConfig{OneHotMode: false}
+
+			c := metrics.NewAccuracy(conf)
+
+			xp, err := tensor.Of([][]float64{
+				{0.9},
+				{0.1},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			xt, err := tensor.Of([][]float64{
+				{1.},
+				{1.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = c.Accumulate(xp, xt)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y1 := c.Result()
+
+			conf.OneHotMode = true
+
+			err = c.Accumulate(xp, xt)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if y2 := c.Result(); y2 != y1 {
+				t.Fatalf("expected result to be (%f): got (%f)", y1, y2)
 			}
 		})
 
 		// ============================== validations ==============================
 
-		t.Run("Accuracy Accumulate with yp rank-1 and yt rank-2 / returns error: expected exactly two dimensions", func(t *testing.T) {
-			metric := metrics.NewAccuracy(nil)
+		t.Run("NewAccuracy(nil) | Accumulate(yp=[1] zeros, yt=[1,1] zeros) | returns error: expected input tensors to have exactly two dimensions (batch, class)", func(t *testing.T) {
+			c := metrics.NewAccuracy(nil)
 
-			yp, err := tensor.Zeros([]int{1}, &tensor.Config{Device: dev})
+			xp, err := tensor.Zeros([]int{1}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			yt, err := tensor.Zeros([]int{1, 1}, &tensor.Config{Device: dev})
+			xt, err := tensor.Zeros([]int{1, 1}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			err = metric.Accumulate(yp, yt)
+			err = c.Accumulate(xp, xt)
 			if err == nil {
 				t.Fatal("expected error because of tensors having more/less than two dimensions")
 			} else if err.Error() != "Accuracy input data validation failed: expected input tensors to have exactly two dimensions (batch, class)" {
@@ -258,19 +322,19 @@ func TestAccuracy(t *testing.T) {
 			}
 		})
 
-		t.Run("Accuracy Accumulate with yp rank-2 and yt rank-3 / returns error: expected exactly two dimensions", func(t *testing.T) {
-			metric := metrics.NewAccuracy(nil)
+		t.Run("NewAccuracy(nil) | Accumulate(yp=[1,1] zeros, yt=[1,1,1] zeros) | returns error: expected input tensors to have exactly two dimensions (batch, class)", func(t *testing.T) {
+			c := metrics.NewAccuracy(nil)
 
-			yp, err := tensor.Zeros([]int{1, 1}, &tensor.Config{Device: dev})
+			xp, err := tensor.Zeros([]int{1, 1}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			yt, err := tensor.Zeros([]int{1, 1, 1}, &tensor.Config{Device: dev})
+			xt, err := tensor.Zeros([]int{1, 1, 1}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			err = metric.Accumulate(yp, yt)
+			err = c.Accumulate(xp, xt)
 			if err == nil {
 				t.Fatal("expected error because of tensors having more/less than two dimensions")
 			} else if err.Error() != "Accuracy input data validation failed: expected input tensors to have exactly two dimensions (batch, class)" {
@@ -278,19 +342,19 @@ func TestAccuracy(t *testing.T) {
 			}
 		})
 
-		t.Run("Accuracy Accumulate with unequal batch sizes / returns error: batch dimension mismatch", func(t *testing.T) {
-			metric := metrics.NewAccuracy(nil)
+		t.Run("NewAccuracy(nil) | Accumulate(yp=[1,1] zeros, yt=[2,1] zeros) | returns error: expected input tensor sizes to match along batch dimension: (1) != (2)", func(t *testing.T) {
+			c := metrics.NewAccuracy(nil)
 
-			yp, err := tensor.Zeros([]int{1, 1}, &tensor.Config{Device: dev})
+			xp, err := tensor.Zeros([]int{1, 1}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			yt, err := tensor.Zeros([]int{2, 1}, &tensor.Config{Device: dev})
+			xt, err := tensor.Zeros([]int{2, 1}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			err = metric.Accumulate(yp, yt)
+			err = c.Accumulate(xp, xt)
 			if err == nil {
 				t.Fatal("expected error because of tensors having unequal batch sizes")
 			} else if err.Error() != "Accuracy input data validation failed: expected input tensor sizes to match along batch dimension: (1) != (2)" {
@@ -298,19 +362,19 @@ func TestAccuracy(t *testing.T) {
 			}
 		})
 
-		t.Run("Accuracy Accumulate with unequal class sizes / returns error: class dimension mismatch", func(t *testing.T) {
-			metric := metrics.NewAccuracy(nil)
+		t.Run("NewAccuracy(nil) | Accumulate(yp=[1,1] zeros, yt=[1,2] zeros) | returns error: expected input tensor sizes to match along class dimension: (1) != (2)", func(t *testing.T) {
+			c := metrics.NewAccuracy(nil)
 
-			yp, err := tensor.Zeros([]int{1, 1}, &tensor.Config{Device: dev})
+			xp, err := tensor.Zeros([]int{1, 1}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			yt, err := tensor.Zeros([]int{1, 2}, &tensor.Config{Device: dev})
+			xt, err := tensor.Zeros([]int{1, 2}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			err = metric.Accumulate(yp, yt)
+			err = c.Accumulate(xp, xt)
 			if err == nil {
 				t.Fatal("expected error because of tensors having unequal class sizes")
 			} else if err.Error() != "Accuracy input data validation failed: expected input tensor sizes to match along class dimension: (1) != (2)" {
@@ -318,19 +382,19 @@ func TestAccuracy(t *testing.T) {
 			}
 		})
 
-		t.Run("Accuracy Accumulate with class size 2 in non-one-hot mode / returns error: class size not equal to 1 in non-one-hot mode", func(t *testing.T) {
-			metric := metrics.NewAccuracy(nil)
+		t.Run("NewAccuracy(nil) | Accumulate(yp=[1,2] zeros, yt=[1,2] zeros) | returns error: expected input tensor sizes to be equal to (1) along class dimension when not in one-hot mode: got (2)", func(t *testing.T) {
+			c := metrics.NewAccuracy(nil)
 
-			yp, err := tensor.Zeros([]int{1, 2}, &tensor.Config{Device: dev})
+			xp, err := tensor.Zeros([]int{1, 2}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			yt, err := tensor.Zeros([]int{1, 2}, &tensor.Config{Device: dev})
+			xt, err := tensor.Zeros([]int{1, 2}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			err = metric.Accumulate(yp, yt)
+			err = c.Accumulate(xp, xt)
 			if err == nil {
 				t.Fatal("expected error because of tensors having class sizes unequal to (1) in not one-hot mode")
 			} else if err.Error() != "Accuracy input data validation failed: expected input tensor sizes to be equal to (1) along class dimension when not in one-hot mode: got (2)" {

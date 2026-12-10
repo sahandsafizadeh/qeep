@@ -15,6 +15,8 @@ type HeUniformConfig struct {
 	FanIn int
 }
 
+// NewHeUniform returns a HeUniform initializer,
+// which draws values uniformly from [-r, r), where r = sqrt(6 / FanIn).
 func NewHeUniform(conf *HeUniformConfig) (c *HeUniform, err error) {
 	conf, err = toValidHeUniformConfig(conf)
 	if err != nil {

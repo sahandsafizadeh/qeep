@@ -11,27 +11,56 @@ import (
 func TestTanh(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
-		t.Run("scalar 1 input / Forward() / output is near (e^2-1)/(e^2+1)", func(t *testing.T) {
-			activation := activations.NewTanh()
+		t.Run("NewTanh() | Forward(1) | returns (e^2-1)÷(e^2+1)", func(t *testing.T) {
+			c := activations.NewTanh()
 
 			x, err := tensor.Of(1., &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			act, err := activation.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of((math.E*math.E-1)/(math.E*math.E+1), &tensor.Config{Device: dev})
+			h, err := tensor.Of((math.E*math.E-1)/(math.E*math.E+1), &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
+		// ============================== extra functionalities ==============================
+
+		t.Run("large [1,2^20] tensor filled with -1000 | Tanh Forward | returns Full([1,2^20], -1)", func(t *testing.T) {
+			n := 1 << 20
+
+			c := activations.NewTanh()
+
+			x, err := tensor.Full([]int{1, n}, -1000., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Full([]int{1, n}, -1., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -40,10 +69,10 @@ func TestTanh(t *testing.T) {
 
 		// ============================== validations ==============================
 
-		t.Run("no input tensors / Forward() / returns error: expected exactly one input tensor", func(t *testing.T) {
-			activation := activations.NewTanh()
+		t.Run("NewTanh() | Forward() | returns error: expected exactly one input tensor: got (0)", func(t *testing.T) {
+			c := activations.NewTanh()
 
-			_, err := activation.Forward()
+			_, err := c.Forward()
 			if err == nil {
 				t.Fatal("expected error because of not receiving one input tensor")
 			} else if err.Error() != "Tanh input data validation failed: expected exactly one input tensor: got (0)" {
@@ -51,15 +80,15 @@ func TestTanh(t *testing.T) {
 			}
 		})
 
-		t.Run("two input tensors / Forward() / returns error: expected exactly one input tensor", func(t *testing.T) {
-			activation := activations.NewTanh()
+		t.Run("NewTanh() | Forward(x, x) | returns error: expected exactly one input tensor: got (2)", func(t *testing.T) {
+			c := activations.NewTanh()
 
 			x, err := tensor.Zeros(nil, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			_, err = activation.Forward(x, x)
+			_, err = c.Forward(x, x)
 			if err == nil {
 				t.Fatal("expected error because of not receiving one input tensor")
 			} else if err.Error() != "Tanh input data validation failed: expected exactly one input tensor: got (2)" {

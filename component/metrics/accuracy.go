@@ -7,7 +7,6 @@ import (
 	"github.com/sahandsafizadeh/qeep/tensor"
 )
 
-// Accuracy tracks correct predictions over accumulated batches.
 type Accuracy struct {
 	count      int
 	correct    int
@@ -20,6 +19,9 @@ type AccuracyConfig struct {
 
 const AccuracyDefaultOneHotMode = false
 
+// NewAccuracy returns an Accuracy metric,
+// which computes the fraction of correct predictions in classification.
+// In OneHotMode, the class of each row is its argmax along the class dimension.
 func NewAccuracy(conf *AccuracyConfig) *Accuracy {
 	conf = toValidAccuracyConfig(conf)
 
@@ -120,10 +122,7 @@ func (c *Accuracy) toUntrackedFull(x tensor.Tensor, value float64) (y tensor.Ten
 	dev := x.Device()
 	dims := x.Shape()
 
-	return tensor.Full(dims, value, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	return tensor.Full(dims, value, &tensor.Config{Device: dev})
 }
 
 func toValidAccuracyConfig(iconf *AccuracyConfig) *AccuracyConfig {

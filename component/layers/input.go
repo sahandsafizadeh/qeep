@@ -6,11 +6,12 @@ import (
 	"github.com/sahandsafizadeh/qeep/tensor"
 )
 
-// Input is a placeholder layer whose output is set by the model (SeedFunc) when feeding data.
 type Input struct {
 	SeedFunc func() tensor.Tensor
 }
 
+// NewInput returns an Input layer,
+// a placeholder which takes no inputs and returns the result of SeedFunc.
 func NewInput() *Input {
 	return &Input{}
 }

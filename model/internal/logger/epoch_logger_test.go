@@ -1,12 +1,15 @@
 package logger
 
-import "testing"
+import (
+	"maps"
+	"testing"
+)
 
 func TestEpochLogger(t *testing.T) {
 
-	// ============================== main paths ==============================
+	// ============================== main functionalities ==============================
 
-	t.Run("1 epoch 1 batch loss=1.5 with validations / full run / logs match expected format", func(t *testing.T) {
+	t.Run("EpochLogger(1 epoch, 1 batch) | full run with loss=1.5 and validations | logs match expected format", func(t *testing.T) {
 		epochs := 1
 		batches := 1
 		loss := 1.5
@@ -35,7 +38,7 @@ func TestEpochLogger(t *testing.T) {
 		)
 	})
 
-	t.Run("1 epoch 2 batches loss=0.55 with validations / full run / logs match expected format", func(t *testing.T) {
+	t.Run("EpochLogger(1 epoch, 2 batches) | full run with loss=0.55 and validations | logs match expected format", func(t *testing.T) {
 		epochs := 1
 		batches := 2
 		loss := 0.55
@@ -65,7 +68,7 @@ func TestEpochLogger(t *testing.T) {
 		)
 	})
 
-	t.Run("3 epochs 1 batch loss=44.005 with validations / full run / logs match expected format", func(t *testing.T) {
+	t.Run("EpochLogger(3 epochs, 1 batch) | full run with loss=44.005 and validations | logs match expected format", func(t *testing.T) {
 		epochs := 3
 		batches := 1
 		loss := 44.005
@@ -98,7 +101,7 @@ func TestEpochLogger(t *testing.T) {
 		)
 	})
 
-	t.Run("2 epochs 4 batches loss=456.1 no validations / full run / logs match expected format", func(t *testing.T) {
+	t.Run("EpochLogger(2 epochs, 4 batches) | full run with loss=456.1 and no validations | logs match expected format", func(t *testing.T) {
 		epochs := 2
 		batches := 4
 		loss := 456.1
@@ -137,9 +140,45 @@ func TestEpochLogger(t *testing.T) {
 		)
 	})
 
+	// ============================== side effects ==============================
+
+	t.Run("EpochLogger(1 epoch, 1 batch) | FinishEpoch(loss=1.5, validations) | validations remain unchanged", func(t *testing.T) {
+		epochs := 1
+		batches := 1
+		loss := 1.5
+		vres := map[string]float64{"MSE": 2.34555, "Accuracy": 0.82, "dummy": 0.}
+		expvres := maps.Clone(vres)
+		expStartLogs := []string{
+			`Epoch: 1/1;   Progress: 0%`,
+		}
+		expFinishLogs := []string{
+			`Epoch: 1/1;   Duration: 0s;   Loss: 1.5000;   Validations: ["Accuracy": 0.82, "MSE": 2.35, "dummy": 0.00]`,
+		}
+		expProgressLogs := [][]string{
+			{
+				`Epoch: 1/1;   Progress: 100%`,
+			},
+		}
+
+		runEpochLoggerTest(
+			t,
+			epochs,
+			batches,
+			loss,
+			vres,
+			expStartLogs,
+			expFinishLogs,
+			expProgressLogs,
+		)
+
+		if !maps.Equal(vres, expvres) {
+			t.Fatal("expected validations to remain unchanged")
+		}
+	})
+
 	// ============================== validations ==============================
 
-	t.Run("NewEpochLogger(0, 1) / returns error: non-positive number of epochs", func(t *testing.T) {
+	t.Run("NewEpochLogger(0, 1) | returns error: non-positive number of epochs", func(t *testing.T) {
 		_, err := NewEpochLogger(0, 1)
 		if err == nil {
 			t.Fatal("expected error because of non-positive number of epochs")
@@ -148,7 +187,7 @@ func TestEpochLogger(t *testing.T) {
 		}
 	})
 
-	t.Run("NewEpochLogger(-1, 1) / returns error: non-positive number of epochs", func(t *testing.T) {
+	t.Run("NewEpochLogger(-1, 1) | returns error: non-positive number of epochs", func(t *testing.T) {
 		_, err := NewEpochLogger(-1, 1)
 		if err == nil {
 			t.Fatal("expected error because of non-positive number of epochs")
@@ -157,7 +196,7 @@ func TestEpochLogger(t *testing.T) {
 		}
 	})
 
-	t.Run("NewEpochLogger(1, 0) / returns error: non-positive number of batches", func(t *testing.T) {
+	t.Run("NewEpochLogger(1, 0) | returns error: non-positive number of batches", func(t *testing.T) {
 		_, err := NewEpochLogger(1, 0)
 		if err == nil {
 			t.Fatal("expected error because of non-positive number of batches")
@@ -166,7 +205,7 @@ func TestEpochLogger(t *testing.T) {
 		}
 	})
 
-	t.Run("NewEpochLogger(1, -1) / returns error: non-positive number of batches", func(t *testing.T) {
+	t.Run("NewEpochLogger(1, -1) | returns error: non-positive number of batches", func(t *testing.T) {
 		_, err := NewEpochLogger(1, -1)
 		if err == nil {
 			t.Fatal("expected error because of non-positive number of batches")

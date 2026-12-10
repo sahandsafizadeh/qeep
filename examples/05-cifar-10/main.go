@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 
 	"github.com/sahandsafizadeh/qeep/component/layers"
 	"github.com/sahandsafizadeh/qeep/component/layers/activations"
@@ -26,15 +27,19 @@ const (
 )
 
 const (
+	modelFileAddress = "cifar_model.qeep"
+	dev              = tensor.CUDA
+)
+
+const (
 	batchSize = 128
 	epochs    = 10
-	dev       = tensor.CUDA
 )
 
 func main() {
 	result, err := run()
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 
 	for m, r := range result {
@@ -50,9 +55,23 @@ func run() (result map[string]float64, err error) {
 		return result, err
 	}
 
-	cifarModel, err := prepareModel()
+	err = train(trainBatchGen, validBatchGen)
 	if err != nil {
 		return result, err
+	}
+
+	result, err = infer(testBatchGen)
+	if err != nil {
+		return result, err
+	}
+
+	return result, nil
+}
+
+func train(trainBatchGen, validBatchGen model.BatchGenerator) (err error) {
+	cifarModel, err := prepareModel()
+	if err != nil {
+		return err
 	}
 
 	err = cifarModel.Fit(trainBatchGen, validBatchGen, &model.FitConfig{
@@ -63,6 +82,25 @@ func run() (result map[string]float64, err error) {
 			}),
 		},
 	})
+	if err != nil {
+		return err
+	}
+
+	err = cifarModel.SaveWeights(modelFileAddress)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func infer(testBatchGen model.BatchGenerator) (result map[string]float64, err error) {
+	cifarModel, err := prepareModel()
+	if err != nil {
+		return result, err
+	}
+
+	err = cifarModel.LoadWeights(modelFileAddress)
 	if err != nil {
 		return result, err
 	}

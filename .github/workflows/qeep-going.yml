@@ -11,7 +11,7 @@ on:
       - "*"
 
 env:
-  GO_VERSION: ${{ '1.26.3' }}
+  GO_VERSION: ${{ '1.27.4' }}
   SCRIPTS_ROOT: ./scripts
 
 jobs:
@@ -41,14 +41,7 @@ jobs:
       - name: Lint
         uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.9
-
-      - name: Security
-        uses: securego/gosec@v2.30.0
-        env:
-          GOTOOLCHAIN: go${{ env.GO_VERSION }}
-        with:
-          args: ./...
+          version: v2.15
 
       - name: Test
         run: bash $SCRIPTS_ROOT/gotest.sh

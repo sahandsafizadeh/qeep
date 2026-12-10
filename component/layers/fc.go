@@ -2,12 +2,12 @@ package layers
 
 import (
 	"fmt"
+	"maps"
 
 	"github.com/sahandsafizadeh/qeep/component/initializers"
 	"github.com/sahandsafizadeh/qeep/tensor"
 )
 
-// FC is a fully connected (dense) layer that computes y = x·W + b.
 type FC struct {
 	Weight tensor.Tensor
 	Bias   tensor.Tensor
@@ -29,6 +29,9 @@ const (
 	fcBiasKey   = "Bias"
 )
 
+// NewFC returns a fully connected (dense) FC layer,
+// which maps its input x of shape (batch, inputs) to y = x·W + b of shape (batch, Outputs).
+// For absent Initializers, Weight is initialized with XavierUniform and Bias with zeros.
 func NewFC(conf *FCConfig) (c *FC, err error) {
 	conf, err = toValidFCConfig(conf)
 	if err != nil {
@@ -46,10 +49,12 @@ func (c *FC) Weights() []Weight {
 	return []Weight{
 		{
 			Value:     &c.Weight,
+			Device:    c.device,
 			Trainable: true,
 		},
 		{
 			Value:     &c.Bias,
+			Device:    c.device,
 			Trainable: true,
 		},
 	}
@@ -197,6 +202,7 @@ func toValidFCConfig(iconf *FCConfig) (conf *FCConfig, err error) {
 
 	conf = new(FCConfig)
 	*conf = *iconf
+	conf.Initializers = maps.Clone(iconf.Initializers)
 
 	if conf.Device == 0 {
 		conf.Device = tensor.CPU

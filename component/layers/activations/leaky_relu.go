@@ -16,6 +16,9 @@ type LeakyReluConfig struct {
 
 const LeakyReluDefaultM = 0.01
 
+// NewLeakyRelu returns a LeakyRelu activation,
+// which maps every element x to x if x >= 0, and to M * x otherwise.
+// A nil conf selects the defaults.
 func NewLeakyRelu(conf *LeakyReluConfig) *LeakyRelu {
 	conf = toValidLeakyReluConfig(conf)
 
@@ -75,10 +78,7 @@ func (c *LeakyRelu) toUntrackedFull(x tensor.Tensor, value float64) (y tensor.Te
 	dev := x.Device()
 	dims := x.Shape()
 
-	return tensor.Full(dims, value, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	return tensor.Full(dims, value, &tensor.Config{Device: dev})
 }
 
 func toValidLeakyReluConfig(iconf *LeakyReluConfig) *LeakyReluConfig {

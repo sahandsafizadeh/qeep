@@ -6,7 +6,6 @@ import (
 	"github.com/sahandsafizadeh/qeep/tensor"
 )
 
-// Dropout randomly zeros elements with probability Rate during training; no-op when gradients are disabled.
 type Dropout struct {
 	rate float64
 }
@@ -17,6 +16,10 @@ type DropoutConfig struct {
 
 const DropoutDefaultRate = 0.5
 
+// NewDropout returns a Dropout layer,
+// which, if its input is gradient tracked, zeros each element with probability Rate
+// and multiplies the rest by 1 / (1 - Rate).
+// A nil conf selects the defaults.
 func NewDropout(conf *DropoutConfig) (c *Dropout, err error) {
 	conf, err = toValidDropoutConfig(conf)
 	if err != nil {
@@ -53,18 +56,12 @@ func (c *Dropout) forward(x tensor.Tensor) (y tensor.Tensor, err error) {
 	dev := x.Device()
 	dims := x.Shape()
 
-	droRate, err := tensor.Full(dims, rate, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	droRate, err := tensor.Full(dims, rate, &tensor.Config{Device: dev})
 	if err != nil {
 		return y, err
 	}
 
-	droProb, err := tensor.RandU(dims, 0, 1, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	droProb, err := tensor.RandU(dims, 0, 1, &tensor.Config{Device: dev})
 	if err != nil {
 		return y, err
 	}

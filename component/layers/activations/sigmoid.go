@@ -9,6 +9,8 @@ import (
 type Sigmoid struct {
 }
 
+// NewSigmoid returns a Sigmoid activation,
+// which maps every element x to 1 / (1 + exp(-x)).
 func NewSigmoid() *Sigmoid {
 	return &Sigmoid{}
 }
@@ -114,8 +116,5 @@ func (c *Sigmoid) toUntrackedFull(x tensor.Tensor, value float64) (y tensor.Tens
 	dev := x.Device()
 	dims := x.Shape()
 
-	return tensor.Full(dims, value, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	return tensor.Full(dims, value, &tensor.Config{Device: dev})
 }

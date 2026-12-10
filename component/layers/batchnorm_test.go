@@ -10,10 +10,10 @@ import (
 func TestBatchNorm(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
-		t.Run("BatchNorm(eps=1e-10) / Forward([[3]]) without grad track / output near 3", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{Eps: 1e-10}) | Forward([[3]]) without grad track | returns value near 3", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Eps:    1e-10,
 				Device: dev,
 			})
@@ -29,34 +29,34 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expl, err := tensor.Of([][]float64{{2.9998}}, &tensor.Config{Device: dev})
+			hl, err := tensor.Of([][]float64{{2.9998}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu, err := tensor.Of([][]float64{{3.}}, &tensor.Config{Device: dev})
+			hu, err := tensor.Of([][]float64{{3.}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if p, err := act.Gt(expl); err != nil {
+			if p, err := y.Gt(hl); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
-			if p, err := act.Lt(expu); err != nil {
+			if p, err := y.Lt(hu); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
 		})
 
-		t.Run("BatchNorm(eps=1e-10) / Forward([[3]]) with grad track / output near 0", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{Eps: 1e-10}) | Forward([[3]]) with grad track | returns value near 0", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Eps:    1e-10,
 				Device: dev,
 			})
@@ -72,34 +72,34 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expl, err := tensor.Of([][]float64{{-0.0001}}, &tensor.Config{Device: dev})
+			hl, err := tensor.Of([][]float64{{-0.0001}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu, err := tensor.Of([][]float64{{0.0001}}, &tensor.Config{Device: dev})
+			hu, err := tensor.Of([][]float64{{0.0001}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if p, err := act.Gt(expl); err != nil {
+			if p, err := y.Gt(hl); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
-			if p, err := act.Lt(expu); err != nil {
+			if p, err := y.Lt(hu); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=0.5) / Forward([[3,1,2]]) with grad track / output near 0", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 0.5}) | Forward([[3,1,2]]) with grad track | returns values near 0", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      0.5,
 				Device:   dev,
@@ -116,34 +116,34 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expl, err := tensor.Of([][]float64{{-0.0001, -0.0001, -0.0001}}, &tensor.Config{Device: dev})
+			hl, err := tensor.Of([][]float64{{-0.0001, -0.0001, -0.0001}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu, err := tensor.Of([][]float64{{0.0001, 0.0001, 0.0001}}, &tensor.Config{Device: dev})
+			hu, err := tensor.Of([][]float64{{0.0001, 0.0001, 0.0001}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if p, err := act.Gt(expl); err != nil {
+			if p, err := y.Gt(hl); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
-			if p, err := act.Lt(expu); err != nil {
+			if p, err := y.Lt(hu); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=0.5) / Forward([[3,1,2]]) without grad track / output uses running stats", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 0.5}) after tracked Forward([[3,1,2]]) | Forward([[3,1,2]]) without grad track | returns values normalized by running stats", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      0.5,
 				Device:   dev,
@@ -160,7 +160,7 @@ func TestBatchNorm(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			_, err = layer.Forward(xinit)
+			_, err = c.Forward(xinit)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -173,34 +173,34 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expl, err := tensor.Of([][]float64{{1.4999, 0.4999, 0.9998}}, &tensor.Config{Device: dev})
+			hl, err := tensor.Of([][]float64{{1.4999, 0.4999, 0.9998}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu, err := tensor.Of([][]float64{{1.5001, 0.5001, 1.0001}}, &tensor.Config{Device: dev})
+			hu, err := tensor.Of([][]float64{{1.5001, 0.5001, 1.0001}}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if p, err := act.Gt(expl); err != nil {
+			if p, err := y.Gt(hl); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
-			if p, err := act.Lt(expu); err != nil {
+			if p, err := y.Lt(hu); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=1e-10) / Forward([3x4]) with grad track / normalizes across batch", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) | Forward([3,4] distinct values) with grad track | returns values normalized across batch", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
 				Device:   dev,
@@ -221,12 +221,12 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expl, err := tensor.Of([][]float64{
+			hl, err := tensor.Of([][]float64{
 				{0.9998, -0.0001, -1.0001, -0.0001},
 				{-1.0001, -0.0001, -0.0001, 0.9998},
 				{-0.0001, -0.0001, 0.9998, -1.0001},
@@ -234,7 +234,7 @@ func TestBatchNorm(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu, err := tensor.Of([][]float64{
+			hu, err := tensor.Of([][]float64{
 				{1.001, 0.0001, -0.9998, 0.0001},
 				{-0.9998, 0.0001, 0.0001, 1.0001},
 				{0.0001, 0.0001, 1.0001, -0.9998},
@@ -243,20 +243,20 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if p, err := act.Gt(expl); err != nil {
+			if p, err := y.Gt(hl); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
-			if p, err := act.Lt(expu); err != nil {
+			if p, err := y.Lt(hu); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=1e-10) / Forward([2x4]) with grad track / output near ±0.707", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) | Forward([2,4] distinct values) with grad track | returns values near 0 or ±0.707", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
 				Device:   dev,
@@ -276,19 +276,19 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expl, err := tensor.Of([][]float64{
+			hl, err := tensor.Of([][]float64{
 				{0.7070, -0.0001, -0.7072, -0.7072},
 				{-0.7072, -0.0001, 0.7070, 0.7070},
 			}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu, err := tensor.Of([][]float64{
+			hu, err := tensor.Of([][]float64{
 				{0.7072, 0.0001, -0.7070, -0.7070},
 				{-0.7070, 0.0001, 0.7072, 0.7072},
 			}, &tensor.Config{Device: dev})
@@ -296,20 +296,20 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if p, err := act.Gt(expl); err != nil {
+			if p, err := y.Gt(hl); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
-			if p, err := act.Lt(expu); err != nil {
+			if p, err := y.Lt(hu); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=1e-10) / Forward([[0,0,0,0]]) without grad track after two grad passes / output uses running stats", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) after tracked Forward([3,4]) then tracked Forward([2,4]) | Forward([[0,0,0,0]]) without grad track | returns values normalized by running stats", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
 				Device:   dev,
@@ -330,7 +330,7 @@ func TestBatchNorm(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			_, err = layer.Forward(xinit1)
+			_, err = c.Forward(xinit1)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -346,7 +346,7 @@ func TestBatchNorm(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			_, err = layer.Forward(xinit2)
+			_, err = c.Forward(xinit2)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -361,38 +361,38 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expl, err := tensor.Of([][]float64{
+			hl, err := tensor.Of([][]float64{
 				{-1.1786, -0.0001, -1.6330, -2.4495},
 			}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu, err := tensor.Of([][]float64{
+			hu, err := tensor.Of([][]float64{
 				{-1.1785, 0.0001, -1.6329, -2.4494},
 			}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if p, err := act.Gt(expl); err != nil {
+			if p, err := y.Gt(hl); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
-			if p, err := act.Lt(expu); err != nil {
+			if p, err := y.Lt(hu); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=1e-10) / Forward([2x3x4]) 3D input with grad track / normalizes across batch and spatial dims", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) | Forward([2,3,4] distinct values) with grad track | returns values normalized across batch and spatial dims", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
 				Device:   dev,
@@ -420,12 +420,12 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expl, err := tensor.Of([][][]float64{
+			hl, err := tensor.Of([][][]float64{
 				{
 					{1.1179, -0.0001, -1.1181, -0.0001},
 					{-1.1181, -0.0001, -0.0001, 1.1179},
@@ -440,7 +440,7 @@ func TestBatchNorm(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu, err := tensor.Of([][][]float64{
+			hu, err := tensor.Of([][][]float64{
 				{
 					{1.1181, 0.0001, -1.1179, 0.0001},
 					{-1.1179, 0.0001, 0.0001, 1.1181},
@@ -456,20 +456,20 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if p, err := act.Gt(expl); err != nil {
+			if p, err := y.Gt(hl); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
-			if p, err := act.Lt(expu); err != nil {
+			if p, err := y.Lt(hu); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=1e-10) / Forward([[[0,0,0,0]]]) without grad track after 3D grad pass / output uses running stats", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) after tracked Forward([2,3,4]) | Forward([[[0,0,0,0]]]) without grad track | returns values normalized by running stats", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
 				Device:   dev,
@@ -497,7 +497,7 @@ func TestBatchNorm(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			_, err = layer.Forward(xinit)
+			_, err = c.Forward(xinit)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -512,38 +512,38 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expl, err := tensor.Of([][][]float64{
+			hl, err := tensor.Of([][][]float64{
 				{{-1.0541, -0.0001, -1.0541, -1.0541}},
 			}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu, err := tensor.Of([][][]float64{
+			hu, err := tensor.Of([][][]float64{
 				{{-1.0539, 0.0001, -1.0539, -1.0539}},
 			}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if p, err := act.Gt(expl); err != nil {
+			if p, err := y.Gt(hl); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
-			if p, err := act.Lt(expu); err != nil {
+			if p, err := y.Lt(hu); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=1e-10) / Forward([8x32x32x3] ones) with grad track / output near 0", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) | Forward([8,32,32,3] ones) with grad track | returns values near 0", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
 				Device:   dev,
@@ -560,34 +560,34 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expl, err := tensor.Full([]int{8, 32, 32, 3}, -0.0001, &tensor.Config{Device: dev})
+			hl, err := tensor.Full([]int{8, 32, 32, 3}, -0.0001, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu, err := tensor.Full([]int{8, 32, 32, 3}, 0.0001, &tensor.Config{Device: dev})
+			hu, err := tensor.Full([]int{8, 32, 32, 3}, 0.0001, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if p, err := act.Gt(expl); err != nil {
+			if p, err := y.Gt(hl); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
-			if p, err := act.Lt(expu); err != nil {
+			if p, err := y.Lt(hu); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
 		})
 
-		t.Run("BatchNorm(momentum=0.5, eps=1e-10) / Forward([1x32x32x3] zeros) without grad track after ones pass / output near -0.707", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) after tracked Forward([8,32,32,3] ones) | Forward([1,32,32,3] zeros) without grad track | returns values near -0.707", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
 				Device:   dev,
@@ -604,7 +604,7 @@ func TestBatchNorm(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			_, err = layer.Forward(xinit)
+			_, err = c.Forward(xinit)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -617,42 +617,42 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expl, err := tensor.Full([]int{1, 32, 32, 3}, -0.7072, &tensor.Config{Device: dev})
+			hl, err := tensor.Full([]int{1, 32, 32, 3}, -0.7072, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu, err := tensor.Full([]int{1, 32, 32, 3}, -0.7070, &tensor.Config{Device: dev})
+			hu, err := tensor.Full([]int{1, 32, 32, 3}, -0.7070, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if p, err := act.Gt(expl); err != nil {
+			if p, err := y.Gt(hl); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
-			if p, err := act.Lt(expu); err != nil {
+			if p, err := y.Lt(hu); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected output to be in range")
 			}
 		})
 
-		t.Run("BatchNorm(default config nil) / train [[1,0],[-1,0]] then test [[0,0]] / test near 0", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(nil)
+		t.Run("NewBatchNorm(nil) after tracked Forward([[99,199],[101,201]]) | Forward([[101,202]]) without grad track | returns values normalized by running stats with default Momentum, Eps and Device", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// tracked pass to update running stat
 			xinit, err := tensor.Of([][]float64{
-				{1., 0.},
-				{-1., 0.},
+				{99., 199.},
+				{101., 201.},
 			}, &tensor.Config{
 				Device:    tensor.CPU,
 				GradTrack: true,
@@ -660,12 +660,12 @@ func TestBatchNorm(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			_, err = layer.Forward(xinit)
+			_, err = c.Forward(xinit)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			x, err := tensor.Of([][]float64{{0., 0.}}, &tensor.Config{
+			x, err := tensor.Of([][]float64{{101., 202.}}, &tensor.Config{
 				Device:    tensor.CPU,
 				GradTrack: false,
 			})
@@ -673,42 +673,42 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expl, err := tensor.Of([][]float64{{-0.0001, -0.0001}}, &tensor.Config{Device: tensor.CPU})
+			hl, err := tensor.Of([][]float64{{99.4544, 198.9089}}, &tensor.Config{Device: tensor.CPU})
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu, err := tensor.Of([][]float64{{0.0001, 0.0001}}, &tensor.Config{Device: tensor.CPU})
+			hu, err := tensor.Of([][]float64{{99.4546, 198.9091}}, &tensor.Config{Device: tensor.CPU})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if p, err := act.Gt(expl); err != nil {
+			if p, err := y.Gt(hl); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected test output to be in range")
 			}
-			if p, err := act.Lt(expu); err != nil {
+			if p, err := y.Lt(hu); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected test output to be in range")
 			}
 		})
 
-		t.Run("BatchNorm(default config empty) / train [[1,0],[-1,0]] then test [[0,0]] / test near 0", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{})
+		t.Run("NewBatchNorm(&BatchNormConfig{}) after tracked Forward([[99,199],[101,201]]) | Forward([[101,202]]) without grad track | returns values normalized by running stats with default Momentum, Eps and Device", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{})
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// tracked pass to update running stat
 			xinit, err := tensor.Of([][]float64{
-				{1., 0.},
-				{-1., 0.},
+				{99., 199.},
+				{101., 201.},
 			}, &tensor.Config{
 				Device:    tensor.CPU,
 				GradTrack: true,
@@ -716,12 +716,12 @@ func TestBatchNorm(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			_, err = layer.Forward(xinit)
+			_, err = c.Forward(xinit)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			x, err := tensor.Of([][]float64{{0., 0.}}, &tensor.Config{
+			x, err := tensor.Of([][]float64{{101., 202.}}, &tensor.Config{
 				Device:    tensor.CPU,
 				GradTrack: false,
 			})
@@ -729,34 +729,34 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			expl, err := tensor.Of([][]float64{{-0.0001, -0.0001}}, &tensor.Config{Device: tensor.CPU})
+			hl, err := tensor.Of([][]float64{{99.4544, 198.9089}}, &tensor.Config{Device: tensor.CPU})
 			if err != nil {
 				t.Fatal(err)
 			}
-			expu, err := tensor.Of([][]float64{{0.0001, 0.0001}}, &tensor.Config{Device: tensor.CPU})
+			hu, err := tensor.Of([][]float64{{99.4546, 198.9091}}, &tensor.Config{Device: tensor.CPU})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if p, err := act.Gt(expl); err != nil {
+			if p, err := y.Gt(hl); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected test output to be in range")
 			}
-			if p, err := act.Lt(expu); err != nil {
+			if p, err := y.Lt(hu); err != nil {
 				t.Fatal(err)
 			} else if p.Sum() < float64(p.NElems()) {
 				t.Fatal("expected test output to be in range")
 			}
 		})
 
-		t.Run("BatchNorm layer / Weights() / before first forward, all 4 weights are uninitialized", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) before any Forward | Weights() | returns 4 nil weights with only first 2 trainable", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
 				Device:   dev,
@@ -765,27 +765,27 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			weights := layer.Weights()
-			if len(weights) != 4 {
-				t.Fatalf("expected BatchNorm to have (4) weights: got (%d)", len(weights))
+			ws := c.Weights()
+			if len(ws) != 4 {
+				t.Fatalf("expected BatchNorm to have (4) weights: got (%d)", len(ws))
 			}
 
-			if !weights[0].Trainable || *weights[0].Value != nil {
-				t.Fatal("expected BatchNorm weight (0) to be trainable with nil value")
+			if *ws[0].Value != nil || ws[0].Device != dev || !ws[0].Trainable {
+				t.Fatal("expected BatchNorm weight (0) to be nil, be on the component device and be trainable")
 			}
-			if !weights[1].Trainable || *weights[1].Value != nil {
-				t.Fatal("expected BatchNorm weight (1) to be trainable with nil value")
+			if *ws[1].Value != nil || ws[1].Device != dev || !ws[1].Trainable {
+				t.Fatal("expected BatchNorm weight (1) to be nil, be on the component device and be trainable")
 			}
-			if weights[2].Trainable || *weights[2].Value != nil {
-				t.Fatal("expected BatchNorm weight (2) to be non-trainable with nil value")
+			if *ws[2].Value != nil || ws[2].Device != dev || ws[2].Trainable {
+				t.Fatal("expected BatchNorm weight (2) to be nil, be on the component device and be non-trainable")
 			}
-			if weights[3].Trainable || *weights[3].Value != nil {
-				t.Fatal("expected BatchNorm weight (3) to be non-trainable with nil value")
+			if *ws[3].Value != nil || ws[3].Device != dev || ws[3].Trainable {
+				t.Fatal("expected BatchNorm weight (3) to be nil, be on the component device and be non-trainable")
 			}
 		})
 
-		t.Run("BatchNorm layer / Weights() / after Forward(), returns 4 initialized weights pointing to Beta, Gamma, MovingMean, MovingVar", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) after Forward([4,8,8] ones) | Weights() | returns 4 initialized weights pointing to Beta, Gamma, MovingMean, MovingVar", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
 				Device:   dev,
@@ -798,33 +798,33 @@ func TestBatchNorm(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			weights := layer.Weights()
-			if len(weights) != 4 {
-				t.Fatalf("expected BatchNorm to have (4) weights: got (%d)", len(weights))
+			ws := c.Weights()
+			if len(ws) != 4 {
+				t.Fatalf("expected BatchNorm to have (4) weights: got (%d)", len(ws))
 			}
 
-			if !weights[0].Trainable || *weights[0].Value == nil || weights[0].Value != &layer.Beta {
-				t.Fatal("expected BatchNorm weight (0) to be trainable, non-nil and point to 'Beta'")
+			if *ws[0].Value == nil || ws[0].Value != &c.Beta || ws[0].Device != dev || !ws[0].Trainable {
+				t.Fatal("expected BatchNorm weight (0) to be non-nil, point to 'Beta', be on the component device and be trainable")
 			}
-			if !weights[1].Trainable || *weights[1].Value == nil || weights[1].Value != &layer.Gamma {
-				t.Fatal("expected BatchNorm weight (1) to be trainable, non-nil and point to 'Gamma'")
+			if *ws[1].Value == nil || ws[1].Value != &c.Gamma || ws[1].Device != dev || !ws[1].Trainable {
+				t.Fatal("expected BatchNorm weight (1) to be non-nil, point to 'Gamma', be on the component device and be trainable")
 			}
-			if weights[2].Trainable || *weights[2].Value == nil || weights[2].Value != &layer.MovingMean {
-				t.Fatal("expected BatchNorm weight (2) to be non-trainable, non-nil and point to 'MovingMean'")
+			if *ws[2].Value == nil || ws[2].Value != &c.MovingMean || ws[2].Device != dev || ws[2].Trainable {
+				t.Fatal("expected BatchNorm weight (2) to be non-nil, point to 'MovingMean', be on the component device and be non-trainable")
 			}
-			if weights[3].Trainable || *weights[3].Value == nil || weights[3].Value != &layer.MovingVar {
-				t.Fatal("expected BatchNorm weight (3) to be non-trainable, non-nil and point to 'MovingVar'")
+			if *ws[3].Value == nil || ws[3].Value != &c.MovingVar || ws[3].Device != dev || ws[3].Trainable {
+				t.Fatal("expected BatchNorm weight (3) to be non-nil, point to 'MovingVar', be on the component device and be non-trainable")
 			}
 		})
 
-		t.Run("BatchNorm layer / Weights() / inference, pre-initialized weights stay the same after Forward()", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) with pre-initialized weights | Forward([4,8,8] ones) without grad track | does not replace any weight", func(t *testing.T) {
 			// ----- given -----
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
 				Device:   dev,
@@ -862,44 +862,44 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			layer.Beta = b
-			layer.Gamma = g
-			layer.MovingMean = mm
-			layer.MovingVar = mv
+			c.Beta = b
+			c.Gamma = g
+			c.MovingMean = mm
+			c.MovingVar = mv
 
 			// ----- when -----
 			x, err := tensor.Ones([]int{4, 8, 8}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- then -----
-			weights := layer.Weights()
-			if len(weights) != 4 {
-				t.Fatalf("expected BatchNorm to have (4) weights: got (%d)", len(weights))
+			ws := c.Weights()
+			if len(ws) != 4 {
+				t.Fatalf("expected BatchNorm to have (4) weights: got (%d)", len(ws))
 			}
 
-			if !weights[0].Trainable || *weights[0].Value != b || weights[0].Value != &layer.Beta {
-				t.Fatal("expected BatchNorm weight (0) to be trainable, stay the same and point to 'Beta'")
+			if *ws[0].Value != b || ws[0].Value != &c.Beta || ws[0].Device != dev || !ws[0].Trainable {
+				t.Fatal("expected BatchNorm weight (0) to stay the same, point to 'Beta', be on the component device and be trainable")
 			}
-			if !weights[1].Trainable || *weights[1].Value != g || weights[1].Value != &layer.Gamma {
-				t.Fatal("expected BatchNorm weight (1) to be trainable, stay the same and point to 'Gamma'")
+			if *ws[1].Value != g || ws[1].Value != &c.Gamma || ws[1].Device != dev || !ws[1].Trainable {
+				t.Fatal("expected BatchNorm weight (1) to stay the same, point to 'Gamma', be on the component device and be trainable")
 			}
-			if weights[2].Trainable || *weights[2].Value != mm || weights[2].Value != &layer.MovingMean {
-				t.Fatal("expected BatchNorm weight (2) to be non-trainable, stay the same and point to 'MovingMean'")
+			if *ws[2].Value != mm || ws[2].Value != &c.MovingMean || ws[2].Device != dev || ws[2].Trainable {
+				t.Fatal("expected BatchNorm weight (2) to stay the same, point to 'MovingMean', be on the component device and be non-trainable")
 			}
-			if weights[3].Trainable || *weights[3].Value != mv || weights[3].Value != &layer.MovingVar {
-				t.Fatal("expected BatchNorm weight (3) to be non-trainable, stay the same and point to 'MovingVar'")
+			if *ws[3].Value != mv || ws[3].Value != &c.MovingVar || ws[3].Device != dev || ws[3].Trainable {
+				t.Fatal("expected BatchNorm weight (3) to stay the same, point to 'MovingVar', be on the component device and be non-trainable")
 			}
 		})
 
-		t.Run("BatchNorm layer / Weights() / train, only trainable pre-initialized weights stay the same after Forward()", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: 0.5, Eps: 1e-10}) with pre-initialized weights | Forward([4,8,8] ones) with grad track | does not replace Beta and Gamma but replaces MovingMean and MovingVar", func(t *testing.T) {
 			// ----- given -----
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0.5,
 				Eps:      1e-10,
 				Device:   dev,
@@ -937,10 +937,10 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			layer.Beta = b
-			layer.Gamma = g
-			layer.MovingMean = mm
-			layer.MovingVar = mv
+			c.Beta = b
+			c.Gamma = g
+			c.MovingMean = mm
+			c.MovingVar = mv
 
 			// ----- when -----
 			x, err := tensor.Ones([]int{4, 8, 8}, &tensor.Config{
@@ -950,34 +950,175 @@ func TestBatchNorm(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			// ----- then -----
-			weights := layer.Weights()
-			if len(weights) != 4 {
-				t.Fatalf("expected BatchNorm to have (4) weights: got (%d)", len(weights))
+			ws := c.Weights()
+			if len(ws) != 4 {
+				t.Fatalf("expected BatchNorm to have (4) weights: got (%d)", len(ws))
 			}
 
-			if !weights[0].Trainable || *weights[0].Value != b || weights[0].Value != &layer.Beta {
-				t.Fatal("expected BatchNorm weight (0) to be trainable, stay the same and point to 'Beta'")
+			if *ws[0].Value != b || ws[0].Value != &c.Beta || ws[0].Device != dev || !ws[0].Trainable {
+				t.Fatal("expected BatchNorm weight (0) to stay the same, point to 'Beta', be on the component device and be trainable")
 			}
-			if !weights[1].Trainable || *weights[1].Value != g || weights[1].Value != &layer.Gamma {
-				t.Fatal("expected BatchNorm weight (1) to be trainable, stay the same and point to 'Gamma'")
+			if *ws[1].Value != g || ws[1].Value != &c.Gamma || ws[1].Device != dev || !ws[1].Trainable {
+				t.Fatal("expected BatchNorm weight (1) to stay the same, point to 'Gamma', be on the component device and be trainable")
 			}
-			if weights[2].Trainable || *weights[2].Value == mm || weights[2].Value != &layer.MovingMean {
-				t.Fatal("expected BatchNorm weight (2) to be non-trainable, change and point to 'MovingMean'")
+			if *ws[2].Value == mm || ws[2].Value != &c.MovingMean || ws[2].Device != dev || ws[2].Trainable {
+				t.Fatal("expected BatchNorm weight (2) to change, point to 'MovingMean', be on the component device and be non-trainable")
 			}
-			if weights[3].Trainable || *weights[3].Value == mv || weights[3].Value != &layer.MovingVar {
-				t.Fatal("expected BatchNorm weight (3) to be non-trainable, change and point to 'MovingVar'")
+			if *ws[3].Value == mv || ws[3].Value != &c.MovingVar || ws[3].Device != dev || ws[3].Trainable {
+				t.Fatal("expected BatchNorm weight (3) to change, point to 'MovingVar', be on the component device and be non-trainable")
+			}
+		})
+
+		// ============================== extra functionalities ==============================
+
+		t.Run("large [2^20,1] tensor filled with 5 | BatchNorm{Momentum: 0.5, Eps: 1} Forward with grad track | returns Full([2^20,1], 0)", func(t *testing.T) {
+			n := 1 << 20
+
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+				Momentum: 0.5,
+				Eps:      1.,
+				Device:   dev,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Full([]int{n, 1}, 5., &tensor.Config{
+				Device:    dev,
+				GradTrack: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Full([]int{n, 1}, 0., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
+		// ============================== side effects ==============================
+
+		t.Run("NewBatchNorm(conf{Momentum: 0.5, Eps: 0.5}) | conf.Momentum = 0.9 then tracked Forward([[2,4],[2,4]]) and untracked Forward([[2,4],[8,16]]) | returns same output as before config change", func(t *testing.T) {
+			conf := &layers.BatchNormConfig{
+				Momentum: 0.5,
+				Eps:      0.5,
+				Device:   dev,
+			}
+
+			c, err := layers.NewBatchNorm(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Momentum = 0.9
+
+			xinit, err := tensor.Of([][]float64{
+				{2., 4.},
+				{2., 4.},
+			}, &tensor.Config{
+				Device:    dev,
+				GradTrack: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			_, err = c.Forward(xinit)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Of([][]float64{
+				{2., 4.},
+				{8., 16.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Of([][]float64{
+				{1., 2.},
+				{7., 14.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
+		t.Run("NewBatchNorm(conf{Eps: 3}) | conf.Eps = 15 then Forward([[2,4],[8,16]]) without grad track | returns same output as before config change", func(t *testing.T) {
+			conf := &layers.BatchNormConfig{
+				Momentum: 0.5,
+				Eps:      3.,
+				Device:   dev,
+			}
+
+			c, err := layers.NewBatchNorm(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Eps = 15.
+
+			x, err := tensor.Of([][]float64{
+				{2., 4.},
+				{8., 16.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Of([][]float64{
+				{1., 2.},
+				{4., 8.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
 			}
 		})
 
 		// ============================== validations ==============================
 
-		t.Run("NewBatchNorm(Momentum=-0.01) / returns error: Momentum must not be negative", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Momentum: -0.01}) | returns error: expected 'Momentum' to be positive: got (-0.010000)", func(t *testing.T) {
 			_, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: -0.01,
 			})
@@ -988,7 +1129,7 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("NewBatchNorm(Eps=-0.001) / returns error: Eps must be positive", func(t *testing.T) {
+		t.Run("NewBatchNorm(&BatchNormConfig{Eps: -0.001}) | returns error: expected 'Eps' to be positive: got (-0.001000)", func(t *testing.T) {
 			_, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: 0,
 				Eps:      -0.001,
@@ -1000,8 +1141,8 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm.Forward() with no inputs / returns error: expected exactly one input tensor", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{default Momentum, Eps and Device}) | Forward() | returns error: expected exactly one input tensor: got (0)", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: layers.BatchNormDefaultMomentum,
 				Eps:      layers.BatchNormDefaultEps,
 			})
@@ -1009,7 +1150,7 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward()
+			_, err = c.Forward()
 			if err == nil {
 				t.Fatal("expected error because of not receiving one input tensor")
 			} else if err.Error() != "BatchNorm input data validation failed: expected exactly one input tensor: got (0)" {
@@ -1017,8 +1158,8 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm.Forward() with two inputs / returns error: expected exactly one input tensor", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{default Momentum, Eps and Device}) | Forward(x, x) | returns error: expected exactly one input tensor: got (2)", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: layers.BatchNormDefaultMomentum,
 				Eps:      layers.BatchNormDefaultEps,
 			})
@@ -1031,7 +1172,7 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x, x)
+			_, err = c.Forward(x, x)
 			if err == nil {
 				t.Fatal("expected error because of not receiving one input tensor")
 			} else if err.Error() != "BatchNorm input data validation failed: expected exactly one input tensor: got (2)" {
@@ -1039,8 +1180,8 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm.Forward() with scalar input / returns error: expected at least two dimensions", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{default Momentum, Eps and Device}) | Forward(scalar) | returns error: expected input tensor to have at least two dimensions (batch, ..., feature): got (0)", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: layers.BatchNormDefaultMomentum,
 				Eps:      layers.BatchNormDefaultEps,
 			})
@@ -1053,7 +1194,7 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err == nil {
 				t.Fatal("expected error because of scalar input")
 			} else if err.Error() != "BatchNorm input data validation failed: expected input tensor to have at least two dimensions (batch, ..., feature): got (0)" {
@@ -1061,8 +1202,8 @@ func TestBatchNorm(t *testing.T) {
 			}
 		})
 
-		t.Run("BatchNorm.Forward() with 1D input / returns error: expected at least two dimensions", func(t *testing.T) {
-			layer, err := layers.NewBatchNorm(&layers.BatchNormConfig{
+		t.Run("NewBatchNorm(&BatchNormConfig{default Momentum, Eps and Device}) | Forward([4] zeros) | returns error: expected input tensor to have at least two dimensions (batch, ..., feature): got (1)", func(t *testing.T) {
+			c, err := layers.NewBatchNorm(&layers.BatchNormConfig{
 				Momentum: layers.BatchNormDefaultMomentum,
 				Eps:      layers.BatchNormDefaultEps,
 			})
@@ -1075,11 +1216,58 @@ func TestBatchNorm(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err == nil {
 				t.Fatal("expected error because of 1D input")
 			} else if err.Error() != "BatchNorm input data validation failed: expected input tensor to have at least two dimensions (batch, ..., feature): got (1)" {
 				t.Fatal("unexpected error message returned")
+			}
+		})
+	})
+
+	tensor.RunTestLogicCrossDevice(func(d1 tensor.Device, d2 tensor.Device) {
+
+		// ============================== side effects ==============================
+
+		t.Run("NewBatchNorm(conf{Device: d1}) | conf.Device = d2 then Forward([[2,4],[8,16]] on d1) without grad track | returns same output as before config change", func(t *testing.T) {
+			conf := &layers.BatchNormConfig{
+				Momentum: 0.5,
+				Eps:      3.,
+				Device:   d1,
+			}
+
+			c, err := layers.NewBatchNorm(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Device = d2
+
+			x, err := tensor.Of([][]float64{
+				{2., 4.},
+				{8., 16.},
+			}, &tensor.Config{Device: d1})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Of([][]float64{
+				{1., 2.},
+				{4., 8.},
+			}, &tensor.Config{Device: d1})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
 			}
 		})
 	})

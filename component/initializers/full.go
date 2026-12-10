@@ -16,6 +16,9 @@ type FullConfig struct {
 
 const FullDefaultValue = 0.
 
+// NewFull returns a Full initializer,
+// which sets every element to the configured Value.
+// A nil conf selects the defaults.
 func NewFull(conf *FullConfig) *Full {
 	conf = toValidFullConfig(conf)
 

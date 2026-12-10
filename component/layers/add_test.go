@@ -10,10 +10,10 @@ import (
 func TestAdd(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
-		t.Run("scalar (0-dim) / Forward(-4, 2) both untracked / output equals -2", func(t *testing.T) {
-			layer := layers.NewAdd()
+		t.Run("NewAdd() | Forward(-4, 2) both untracked | returns -2", func(t *testing.T) {
+			c := layers.NewAdd()
 
 			x1, err := tensor.Of(-4., &tensor.Config{
 				Device:    dev,
@@ -30,28 +30,25 @@ func TestAdd(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x1, x2)
+			y, err := c.Forward(x1, x2)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of(-2., &tensor.Config{
-				Device:    dev,
-				GradTrack: false,
-			})
+			h, err := tensor.Of(-2., &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("1D / Forward([-1,2,-3], [4,-5,6]) mixed tracking / output equals [3,-3,3]", func(t *testing.T) {
-			layer := layers.NewAdd()
+		t.Run("NewAdd() | Forward([-1,2,-3], [4,-5,6]) mixed tracking | returns [3,-3,3]", func(t *testing.T) {
+			c := layers.NewAdd()
 
 			x1, err := tensor.Of([]float64{-1., 2., -3.}, &tensor.Config{
 				Device:    dev,
@@ -68,25 +65,25 @@ func TestAdd(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x1, x2)
+			y, err := c.Forward(x1, x2)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([]float64{3., -3., 3.}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([]float64{3., -3., 3.}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("2D / Forward([[-1,2],[3,-4]], [[5,-6],[-7,8]]) mixed tracking / output equals [[4,-4],[-4,4]]", func(t *testing.T) {
-			layer := layers.NewAdd()
+		t.Run("NewAdd() | Forward([[-1,2],[3,-4]], [[5,-6],[-7,8]]) mixed tracking | returns [[4,-4],[-4,4]]", func(t *testing.T) {
+			c := layers.NewAdd()
 
 			x1, err := tensor.Of([][]float64{
 				{-1., 2.},
@@ -109,12 +106,12 @@ func TestAdd(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x1, x2)
+			y, err := c.Forward(x1, x2)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([][]float64{
+			h, err := tensor.Of([][]float64{
 				{4., -4.},
 				{-4., 4.},
 			}, &tensor.Config{Device: dev})
@@ -122,15 +119,15 @@ func TestAdd(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("3D / Forward both tracked / output equals [[[-9],[8]],[[-3],[4]]]", func(t *testing.T) {
-			layer := layers.NewAdd()
+		t.Run("NewAdd() | Forward([2,2,1], [2,2,1]) both tracked | returns [[[-9],[8]],[[-3],[4]]]", func(t *testing.T) {
+			c := layers.NewAdd()
 
 			x1, err := tensor.Of([][][]float64{
 				{{-5.}, {1.}},
@@ -153,12 +150,12 @@ func TestAdd(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x1, x2)
+			y, err := c.Forward(x1, x2)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([][][]float64{
+			h, err := tensor.Of([][][]float64{
 				{{-9.}, {8.}},
 				{{-3.}, {4.}},
 			}, &tensor.Config{Device: dev})
@@ -166,15 +163,15 @@ func TestAdd(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("broadcasting / Forward(Zeros([3,1,5,1]), Ones([1,2,3,4,1,6])) / output equals Ones([1,2,3,4,5,6])", func(t *testing.T) {
-			layer := layers.NewAdd()
+		t.Run("NewAdd() | Forward(Zeros([3,1,5,1]), Ones([1,2,3,4,1,6])) with broadcasting | returns Ones([1,2,3,4,5,6])", func(t *testing.T) {
+			c := layers.NewAdd()
 
 			x1, err := tensor.Zeros([]int{3, 1, 5, 1}, &tensor.Config{Device: dev})
 			if err != nil {
@@ -185,17 +182,50 @@ func TestAdd(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := layer.Forward(x1, x2)
+			y, err := c.Forward(x1, x2)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Ones([]int{1, 2, 3, 4, 5, 6}, &tensor.Config{Device: dev})
+			h, err := tensor.Ones([]int{1, 2, 3, 4, 5, 6}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
+		// ============================== extra functionalities ==============================
+
+		t.Run("large [1,2^20] tensors filled with -2 and 3 | Add Forward | returns Full([1,2^20], 1)", func(t *testing.T) {
+			n := 1 << 20
+
+			c := layers.NewAdd()
+
+			x1, err := tensor.Full([]int{1, n}, -2., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			x2, err := tensor.Full([]int{1, n}, 3., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x1, x2)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Full([]int{1, n}, 1., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -204,15 +234,15 @@ func TestAdd(t *testing.T) {
 
 		// ============================== validations ==============================
 
-		t.Run("one input tensor / Forward(x) / returns error: expected exactly two input tensors", func(t *testing.T) {
-			layer := layers.NewAdd()
+		t.Run("NewAdd() | Forward(x) | returns error: expected exactly two input tensors: got (1)", func(t *testing.T) {
+			c := layers.NewAdd()
 
 			x, err := tensor.Zeros(nil, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x)
+			_, err = c.Forward(x)
 			if err == nil {
 				t.Fatal("expected error because of not receiving two input tensors")
 			} else if err.Error() != "Add input data validation failed: expected exactly two input tensors: got (1)" {
@@ -220,19 +250,39 @@ func TestAdd(t *testing.T) {
 			}
 		})
 
-		t.Run("three input tensors / Forward(x, x, x) / returns error: expected exactly two input tensors", func(t *testing.T) {
-			layer := layers.NewAdd()
+		t.Run("NewAdd() | Forward(x, x, x) | returns error: expected exactly two input tensors: got (3)", func(t *testing.T) {
+			c := layers.NewAdd()
 
 			x, err := tensor.Zeros(nil, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			_, err = layer.Forward(x, x, x)
+			_, err = c.Forward(x, x, x)
 			if err == nil {
 				t.Fatal("expected error because of not receiving two input tensors")
 			} else if err.Error() != "Add input data validation failed: expected exactly two input tensors: got (3)" {
 				t.Fatal("unexpected error message returned")
+			}
+		})
+
+		t.Run("NewAdd() | Forward(Zeros([2,3]), Zeros([2,4])) | returns error: mismatching sizes", func(t *testing.T) {
+			c := layers.NewAdd()
+
+			x1, err := tensor.Zeros([]int{2, 3}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+			x2, err := tensor.Zeros([]int{2, 4}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			_, err = c.Forward(x1, x2)
+			if err == nil {
+				t.Fatal("expected error because of input tensors' size mismatch")
+			} else if err.Error() != "Add forward failed: Add tensors' broadcasting failed: failed to broadcast first operand: Broadcast input shape validation failed: expected target shape to be (3) or source size to be (1) at dimension (1): got shape (4)" {
+				t.Fatal("unexpected error message returned: " + err.Error())
 			}
 		})
 	})

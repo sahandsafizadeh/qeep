@@ -11,36 +11,63 @@ import (
 func TestUniform(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
-		t.Run("NewUniform(nil) default-value initializer / Init([32,32]) / returns tensor with correct shape and non-nil gradient after backprop", func(t *testing.T) {
-			initializer, err := initializers.NewUniform(nil)
+		t.Run("NewUniform(nil) | Init([32,32]) | returns gradient-tracked [32,32] tensor on the given device", func(t *testing.T) {
+			c, err := initializers.NewUniform(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			x, err := initializer.Init([]int{32, 32}, dev)
+			y, err := c.Init([]int{32, 32}, dev)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			err = tensor.BackPropagate(x)
+			h := []int{32, 32}
+
+			if shape := y.Shape(); !slices.Equal(shape, h) {
+				t.Fatalf("expected tensor to have shape %v, got %v", h, shape)
+			}
+			if d := y.Device(); d != dev {
+				t.Fatalf("expected tensor's device to be (%s), got (%s)", dev, d)
+			}
+			if !y.GradientTracked() {
+				t.Fatal("expected tensor's gradient to be tracked")
+			}
+		})
+
+		// ============================== extra functionalities ==============================
+
+		t.Run("NewUniform(nil) | Init([2^20]) | returns gradient-tracked [2^20] tensor on the given device", func(t *testing.T) {
+			n := 1 << 20
+
+			c, err := initializers.NewUniform(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if shape := x.Shape(); !slices.Equal(shape, []int{32, 32}) {
-				t.Fatal("expected tensor to have shape [32, 32], got", shape)
+			y, err := c.Init([]int{n}, dev)
+			if err != nil {
+				t.Fatal(err)
 			}
 
-			if x.Gradient() == nil {
-				t.Fatal("expected gradient not to be nil")
+			h := []int{n}
+
+			if shape := y.Shape(); !slices.Equal(shape, h) {
+				t.Fatalf("expected tensor to have shape %v, got %v", h, shape)
+			}
+			if d := y.Device(); d != dev {
+				t.Fatalf("expected tensor's device to be (%s), got (%s)", dev, d)
+			}
+			if !y.GradientTracked() {
+				t.Fatal("expected tensor's gradient to be tracked")
 			}
 		})
 
 		// ============================== validations ==============================
 
-		t.Run("NewUniform(&UniformConfig{Lower: 1, Upper: 1}) / returns error: Lower not less than Upper (equal)", func(t *testing.T) {
+		t.Run("NewUniform(&UniformConfig{Lower: 1, Upper: 1}) | returns error: Lower not less than Upper (equal)", func(t *testing.T) {
 			_, err := initializers.NewUniform(&initializers.UniformConfig{
 				Lower: 1.,
 				Upper: 1.,
@@ -52,7 +79,7 @@ func TestUniform(t *testing.T) {
 			}
 		})
 
-		t.Run("NewUniform(&UniformConfig{Lower: 1.5, Upper: 1}) / returns error: Lower not less than Upper (greater)", func(t *testing.T) {
+		t.Run("NewUniform(&UniformConfig{Lower: 1.5, Upper: 1}) | returns error: Lower not less than Upper (greater)", func(t *testing.T) {
 			_, err := initializers.NewUniform(&initializers.UniformConfig{
 				Lower: 1.5,
 				Upper: 1.,

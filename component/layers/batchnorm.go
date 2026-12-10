@@ -28,6 +28,10 @@ const (
 	BatchNormDefaultEps      = 1e-3
 )
 
+// NewBatchNorm returns a BatchNorm layer,
+// which maps its input x to Gamma * (x - mean) / sqrt(var + Eps) + Beta,
+// where mean and var are computed separately for each element of the last dimension.
+// A gradient tracked x is normalized by its own statistics, an untracked one by the moving ones.
 func NewBatchNorm(conf *BatchNormConfig) (c *BatchNorm, err error) {
 	conf, err = toValidBatchNormConfig(conf)
 	if err != nil {
@@ -45,18 +49,22 @@ func (c *BatchNorm) Weights() []Weight {
 	return []Weight{
 		{
 			Value:     &c.Beta,
+			Device:    c.device,
 			Trainable: true,
 		},
 		{
 			Value:     &c.Gamma,
+			Device:    c.device,
 			Trainable: true,
 		},
 		{
 			Value:     &c.MovingMean,
+			Device:    c.device,
 			Trainable: false, // not tracked
 		},
 		{
 			Value:     &c.MovingVar,
+			Device:    c.device,
 			Trainable: false, // not tracked
 		},
 	}
@@ -134,10 +142,7 @@ func (c *BatchNorm) forward(x tensor.Tensor) (y tensor.Tensor, err error) {
 	dev := _var.Device()
 	dims := _var.Shape()
 
-	epsilone, err := tensor.Full(dims, c.eps, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	epsilone, err := tensor.Full(dims, c.eps, &tensor.Config{Device: dev})
 	if err != nil {
 		return y, err
 	}

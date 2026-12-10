@@ -7,12 +7,12 @@ import (
 	"github.com/sahandsafizadeh/qeep/tensor"
 )
 
-// MSE tracks squared errors over accumulated batches.
 type MSE struct {
 	count   int
 	diffSum float64
 }
 
+// NewMSE returns a mean squared error MSE metric, used for regression.
 func NewMSE() *MSE {
 	return new(MSE)
 }

@@ -11,10 +11,10 @@ import (
 func TestSoftmax(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
-		t.Run("[4] uniform zeros input with Dim=0 / Forward() / output equals [4] tensor of 0.25", func(t *testing.T) {
-			activation, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 0})
+		t.Run("NewSoftmax(&SoftmaxConfig{Dim: 0}) | Forward([4] zeros) | returns [4] tensor of 0.25", func(t *testing.T) {
+			c, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 0})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -24,25 +24,25 @@ func TestSoftmax(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := activation.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Full([]int{4}, 0.25, &tensor.Config{Device: dev})
+			h, err := tensor.Full([]int{4}, 0.25, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("[8,6,4] uniform input with Dim=0 / Forward() / output equals [8,6,4] tensor of 0.125", func(t *testing.T) {
-			activation, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 0})
+		t.Run("NewSoftmax(&SoftmaxConfig{Dim: 0}) | Forward([8,6,4] of 15) | returns [8,6,4] tensor of 0.125", func(t *testing.T) {
+			c, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 0})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -52,25 +52,25 @@ func TestSoftmax(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := activation.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Full([]int{8, 6, 4}, 0.125, &tensor.Config{Device: dev})
+			h, err := tensor.Full([]int{8, 6, 4}, 0.125, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("[6,4] uniform input with Dim=1 / Forward() / output equals [6,4] tensor of 0.25", func(t *testing.T) {
-			activation, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 1})
+		t.Run("NewSoftmax(&SoftmaxConfig{Dim: 1}) | Forward([6,4] of 7) | returns [6,4] tensor of 0.25", func(t *testing.T) {
+			c, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 1})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -80,25 +80,25 @@ func TestSoftmax(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := activation.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Full([]int{6, 4}, 0.25, &tensor.Config{Device: dev})
+			h, err := tensor.Full([]int{6, 4}, 0.25, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("[4,8,6] uniform input with Dim=1 / Forward() / output equals [4,8,6] tensor of 0.125", func(t *testing.T) {
-			activation, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 1})
+		t.Run("NewSoftmax(&SoftmaxConfig{Dim: 1}) | Forward([4,8,6] of 1) | returns [4,8,6] tensor of 0.125", func(t *testing.T) {
+			c, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 1})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -108,25 +108,25 @@ func TestSoftmax(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := activation.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Full([]int{4, 8, 6}, 0.125, &tensor.Config{Device: dev})
+			h, err := tensor.Full([]int{4, 8, 6}, 0.125, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("[4] uniform large-positive input (1e300) with Dim=0 / Forward() / returns uniform 0.25 without overflow", func(t *testing.T) {
-			activation, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 0})
+		t.Run("NewSoftmax(&SoftmaxConfig{Dim: 0}) | Forward([4] of 1e300) | returns [4] tensor of 0.25 without overflow", func(t *testing.T) {
+			c, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 0})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -136,25 +136,25 @@ func TestSoftmax(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := activation.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Full([]int{4}, 0.25, &tensor.Config{Device: dev})
+			h, err := tensor.Full([]int{4}, 0.25, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("[4] uniform large-negative input (-1e300) with Dim=0 / Forward() / returns uniform 0.25 without underflow", func(t *testing.T) {
-			activation, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 0})
+		t.Run("NewSoftmax(&SoftmaxConfig{Dim: 0}) | Forward([4] of -1e300) | returns [4] tensor of 0.25 without underflow", func(t *testing.T) {
+			c, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 0})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -164,25 +164,25 @@ func TestSoftmax(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := activation.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Full([]int{4}, 0.25, &tensor.Config{Device: dev})
+			h, err := tensor.Full([]int{4}, 0.25, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("[4] input [1000, 0, 0, 0] with Dim=0 / Forward() / returns [1, 0, 0, 0] despite overflow in naive exp", func(t *testing.T) {
-			activation, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 0})
+		t.Run("NewSoftmax(&SoftmaxConfig{Dim: 0}) | Forward([1000,0,0,0]) | returns [1,0,0,0] without overflow", func(t *testing.T) {
+			c, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 0})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -192,25 +192,25 @@ func TestSoftmax(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := activation.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Of([]float64{1., 0., 0., 0.}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([]float64{1., 0., 0., 0.}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("[3,4] uniform large-positive input (1e308) with Dim=1 / Forward() / returns [3,4] tensor of 0.25 without overflow", func(t *testing.T) {
-			activation, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 1})
+		t.Run("NewSoftmax(&SoftmaxConfig{Dim: 1}) | Forward([3,4] of 1e308) | returns [3,4] tensor of 0.25 without overflow", func(t *testing.T) {
+			c, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 1})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -220,25 +220,25 @@ func TestSoftmax(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := activation.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Full([]int{3, 4}, 0.25, &tensor.Config{Device: dev})
+			h, err := tensor.Full([]int{3, 4}, 0.25, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("[4] input [900, 901, 902, 903] with Dim=0 / Forward() / returns same result as softmax of [-3, -2, -1, 0] despite all values overflowing in naive exp", func(t *testing.T) {
-			activation, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 0})
+		t.Run("NewSoftmax(&SoftmaxConfig{Dim: 0}) | Forward([900,901,902,903]) | returns softmax of [-3,-2,-1,0] without overflow", func(t *testing.T) {
+			c, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 0})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -248,7 +248,7 @@ func TestSoftmax(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			act, err := activation.Forward(x)
+			y, err := c.Forward(x)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -256,12 +256,81 @@ func TestSoftmax(t *testing.T) {
 			e0, e1, e2, e3 := math.Exp(-3.), math.Exp(-2.), math.Exp(-1.), math.Exp(0.)
 			s := e0 + e1 + e2 + e3
 
-			exp, err := tensor.Of([]float64{e0 / s, e1 / s, e2 / s, e3 / s}, &tensor.Config{Device: dev})
+			h, err := tensor.Of([]float64{e0 / s, e1 / s, e2 / s, e3 / s}, &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
+		// ============================== extra functionalities ==============================
+
+		t.Run("large [1,2^20] tensor filled with -2 | Softmax{Dim: 1} Forward | returns Full([1,2^20], 2^(-20))", func(t *testing.T) {
+			n := 1 << 20
+
+			c, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: 1})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Full([]int{1, n}, -2., &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			h, err := tensor.Full([]int{1, n}, 1./float64(n), &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y.Equals(h); err != nil {
+				t.Fatal(err)
+			} else if !eq {
+				t.Fatal("expected tensors to be equal")
+			}
+		})
+
+		// ============================== side effects ==============================
+
+		t.Run("NewSoftmax(conf{Dim: 0}) | conf.Dim = 1 then Forward([2,2] distinct values) | returns same output as before config change", func(t *testing.T) {
+			conf := &activations.SoftmaxConfig{Dim: 0}
+
+			c, err := activations.NewSoftmax(conf)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			x, err := tensor.Of([][]float64{
+				{1., 2.},
+				{4., 8.},
+			}, &tensor.Config{Device: dev})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			y1, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			conf.Dim = 1
+
+			y2, err := c.Forward(x)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if eq, err := y1.Equals(y2); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
@@ -270,7 +339,7 @@ func TestSoftmax(t *testing.T) {
 
 		// ============================== validations ==============================
 
-		t.Run("NewSoftmax(nil) / returns error: nil config", func(t *testing.T) {
+		t.Run("NewSoftmax(nil) | returns error: expected config not to be nil", func(t *testing.T) {
 			_, err := activations.NewSoftmax(nil)
 			if err == nil {
 				t.Fatal("expected error because of nil input config")
@@ -279,7 +348,7 @@ func TestSoftmax(t *testing.T) {
 			}
 		})
 
-		t.Run("NewSoftmax with negative Dim / returns error: expected Dim not to be negative", func(t *testing.T) {
+		t.Run("NewSoftmax(&SoftmaxConfig{Dim: -1}) | returns error: expected 'Dim' not to be negative", func(t *testing.T) {
 			_, err := activations.NewSoftmax(&activations.SoftmaxConfig{Dim: -1})
 			if err == nil {
 				t.Fatal("expected error because of negative 'Dim'")
@@ -288,13 +357,13 @@ func TestSoftmax(t *testing.T) {
 			}
 		})
 
-		t.Run("no input tensors / Forward() / returns error: expected exactly one input tensor", func(t *testing.T) {
-			activation, err := activations.NewSoftmax(&activations.SoftmaxConfig{})
+		t.Run("NewSoftmax(&SoftmaxConfig{}) | Forward() | returns error: expected exactly one input tensor: got (0)", func(t *testing.T) {
+			c, err := activations.NewSoftmax(&activations.SoftmaxConfig{})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			_, err = activation.Forward()
+			_, err = c.Forward()
 			if err == nil {
 				t.Fatal("expected error because of not receiving one input tensor")
 			} else if err.Error() != "Softmax input data validation failed: expected exactly one input tensor: got (0)" {
@@ -302,8 +371,8 @@ func TestSoftmax(t *testing.T) {
 			}
 		})
 
-		t.Run("two input tensors / Forward() / returns error: expected exactly one input tensor", func(t *testing.T) {
-			activation, err := activations.NewSoftmax(&activations.SoftmaxConfig{})
+		t.Run("NewSoftmax(&SoftmaxConfig{}) | Forward(x, x) | returns error: expected exactly one input tensor: got (2)", func(t *testing.T) {
+			c, err := activations.NewSoftmax(&activations.SoftmaxConfig{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -313,7 +382,7 @@ func TestSoftmax(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = activation.Forward(x, x)
+			_, err = c.Forward(x, x)
 			if err == nil {
 				t.Fatal("expected error because of not receiving one input tensor")
 			} else if err.Error() != "Softmax input data validation failed: expected exactly one input tensor: got (2)" {
@@ -321,8 +390,8 @@ func TestSoftmax(t *testing.T) {
 			}
 		})
 
-		t.Run("scalar input with Dim=0 / Forward() / returns error: input shape does not match Dim", func(t *testing.T) {
-			activation, err := activations.NewSoftmax(&activations.SoftmaxConfig{})
+		t.Run("NewSoftmax(&SoftmaxConfig{}) | Forward(scalar) | returns error: expected input tensor shape to match 'Dim'", func(t *testing.T) {
+			c, err := activations.NewSoftmax(&activations.SoftmaxConfig{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -332,7 +401,7 @@ func TestSoftmax(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			_, err = activation.Forward(x)
+			_, err = c.Forward(x)
 			if err == nil {
 				t.Fatal("expected error because of input tensors shape not matching softmax 'Dim'")
 			} else if err.Error() != "Softmax input data validation failed: expected input tensor shape to match 'Dim': [] !~ (0)" {

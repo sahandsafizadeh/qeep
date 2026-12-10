@@ -12,5 +12,6 @@ type Stream struct {
 	errCtx []error
 }
 
+// StreamFunc is a constructor that takes one or more input streams and returns a new one.
 type StreamFunc func(xs ...*Stream) *Stream
 type layerInitFunc func() (contract.Layer, error)

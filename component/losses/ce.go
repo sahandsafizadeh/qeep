@@ -8,10 +8,10 @@ import (
 
 const epsilon = 1e-12
 
-// CE is cross-entropy loss for multi-class classification.
 type CE struct {
 }
 
+// NewCE returns a cross-entropy CE loss, used for multi-class classification.
 func NewCE() *CE {
 	return new(CE)
 }
@@ -66,10 +66,7 @@ func clip(x tensor.Tensor, l, u float64) (y tensor.Tensor, err error) {
 	dev := x.Device()
 	dims := x.Shape()
 
-	_1, err := tensor.Ones(dims, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	_1, err := tensor.Ones(dims, &tensor.Config{Device: dev})
 	if err != nil {
 		return y, err
 	}

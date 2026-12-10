@@ -11,67 +11,91 @@ import (
 func TestFull(t *testing.T) {
 	tensor.RunTestLogicOnDevices(func(dev tensor.Device) {
 
-		// ============================== main paths ==============================
+		// ============================== main functionalities ==============================
 
-		t.Run("NewFull(nil) / Init([1,1]) / returns tensor equal to zero tensor", func(t *testing.T) {
-			initializer := initializers.NewFull(nil)
+		t.Run("NewFull(nil) | Init([1,1]) | returns [[0]]", func(t *testing.T) {
+			c := initializers.NewFull(nil)
 
-			act, err := initializer.Init([]int{1, 1}, dev)
+			y, err := c.Init([]int{1, 1}, dev)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Full([]int{1, 1}, 0., &tensor.Config{Device: dev})
+			h, err := tensor.Full([]int{1, 1}, 0., &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("NewFull(&FullConfig{}) / Init([1,1]) / returns tensor equal to zero tensor", func(t *testing.T) {
-			initializer := initializers.NewFull(&initializers.FullConfig{})
+		t.Run("NewFull(&FullConfig{}) | Init([1,1]) | returns [[0]]", func(t *testing.T) {
+			c := initializers.NewFull(&initializers.FullConfig{})
 
-			act, err := initializer.Init([]int{1, 1}, dev)
+			y, err := c.Init([]int{1, 1}, dev)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			exp, err := tensor.Full([]int{1, 1}, 0., &tensor.Config{Device: dev})
+			h, err := tensor.Full([]int{1, 1}, 0., &tensor.Config{Device: dev})
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if eq, err := act.Equals(exp); err != nil {
+			if eq, err := y.Equals(h); err != nil {
 				t.Fatal(err)
 			} else if !eq {
 				t.Fatal("expected tensors to be equal")
 			}
 		})
 
-		t.Run("NewFull(Value=5) / Init([32,32]) / returns tensor with correct shape and non-nil gradient after backprop", func(t *testing.T) {
-			initializer := initializers.NewFull(&initializers.FullConfig{Value: 5.})
+		t.Run("NewFull(&FullConfig{Value: 5}) | Init([32,32]) | returns gradient-tracked [32,32] tensor on the given device", func(t *testing.T) {
+			c := initializers.NewFull(&initializers.FullConfig{Value: 5.})
 
-			x, err := initializer.Init([]int{32, 32}, dev)
+			y, err := c.Init([]int{32, 32}, dev)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			err = tensor.BackPropagate(x)
+			h := []int{32, 32}
+
+			if shape := y.Shape(); !slices.Equal(shape, h) {
+				t.Fatalf("expected tensor to have shape %v, got %v", h, shape)
+			}
+			if d := y.Device(); d != dev {
+				t.Fatalf("expected tensor's device to be (%s), got (%s)", dev, d)
+			}
+			if !y.GradientTracked() {
+				t.Fatal("expected tensor's gradient to be tracked")
+			}
+		})
+
+		// ============================== extra functionalities ==============================
+
+		t.Run("NewFull(&FullConfig{Value: 5}) | Init([2^20]) | returns gradient-tracked [2^20] tensor on the given device", func(t *testing.T) {
+			n := 1 << 20
+
+			c := initializers.NewFull(&initializers.FullConfig{Value: 4.})
+
+			y, err := c.Init([]int{n}, dev)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if shape := x.Shape(); !slices.Equal(shape, []int{32, 32}) {
-				t.Fatal("expected tensor to have shape [32, 32], got", shape)
-			}
+			h := []int{n}
 
-			if x.Gradient() == nil {
-				t.Fatal("expected gradient not to be nil")
+			if shape := y.Shape(); !slices.Equal(shape, h) {
+				t.Fatalf("expected tensor to have shape %v, got %v", h, shape)
+			}
+			if d := y.Device(); d != dev {
+				t.Fatalf("expected tensor's device to be (%s), got (%s)", dev, d)
+			}
+			if !y.GradientTracked() {
+				t.Fatal("expected tensor's gradient to be tracked")
 			}
 		})
 	})

@@ -19,6 +19,9 @@ type UniformConfig struct {
 const UniformDefaultLower = -0.05
 const UniformDefaultUpper = 0.05
 
+// NewUniform returns a Uniform initializer,
+// which draws values uniformly from [Lower, Upper).
+// A nil conf selects the defaults.
 func NewUniform(conf *UniformConfig) (c *Uniform, err error) {
 	conf, err = toValidUniformConfig(conf)
 	if err != nil {

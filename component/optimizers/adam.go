@@ -7,7 +7,6 @@ import (
 	"github.com/sahandsafizadeh/qeep/tensor"
 )
 
-// Adam implements the Adam optimizer with adaptive moment estimation.
 type Adam struct {
 	learningRate float64
 	weightDecay  float64
@@ -35,6 +34,8 @@ const (
 	AdamDefaultEps          = 1e-8
 )
 
+// NewAdam returns an Adam optimizer with L2 weight decay applied to the gradient.
+// A nil config or zero-valued fields fall back to the defaults.
 func NewAdam(conf *AdamConfig) (c *Adam, err error) {
 	conf, err = toValidAdamConfig(conf)
 	if err != nil {
@@ -146,10 +147,7 @@ func (c *Adam) toUntrackedFull(x tensor.Tensor, value float64) (y tensor.Tensor,
 	dev := x.Device()
 	dims := x.Shape()
 
-	return tensor.Full(dims, value, &tensor.Config{
-		Device:    dev,
-		GradTrack: false,
-	})
+	return tensor.Full(dims, value, &tensor.Config{Device: dev})
 }
 
 func toValidAdamConfig(iconf *AdamConfig) (conf *AdamConfig, err error) {

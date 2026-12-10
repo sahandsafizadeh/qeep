@@ -2,6 +2,7 @@ package node
 
 import (
 	"fmt"
+	"path/filepath"
 
 	"github.com/sahandsafizadeh/qeep/model/internal/contract"
 	"github.com/sahandsafizadeh/qeep/tensor"
@@ -87,30 +88,83 @@ func (n *Node) Optimize(optimizer contract.Optimizer) (err error) {
 	return nil
 }
 
-func (n *Node) DisableGrad() {
+func (n *Node) DisableGrad() (err error) {
 	wl, ok := n.layer.(contract.WeightedLayer)
 	if !ok {
-		return
+		return nil
 	}
 
 	for _, w := range wl.Weights() {
-		// due to lazy weight initialization, weight might still need a Forward call
-		if wv := *w.Value; wv != nil {
-			wv.ResetGradContext(false)
+		if wv := *w.Value; wv != nil /* due to lazy weight initialization, it might need a Forward call */ {
+			err = tensor.ResetGradient(wv, false)
+			if err != nil {
+				return fmt.Errorf("disable grad operation on node: %w", err)
+			}
 		}
 	}
+
+	return nil
 }
 
-func (n *Node) EnableGrad() {
+func (n *Node) EnableGrad() (err error) {
 	wl, ok := n.layer.(contract.WeightedLayer)
 	if !ok {
-		return
+		return nil
 	}
 
 	for _, w := range wl.Weights() {
-		// due to lazy weight initialization, weight might still need a Forward call
-		if wv := *w.Value; wv != nil {
-			wv.ResetGradContext(w.Trainable)
+		if wv := *w.Value; wv != nil /* due to lazy weight initialization, it might need a Forward call */ {
+			err = tensor.ResetGradient(wv, w.Trainable)
+			if err != nil {
+				return fmt.Errorf("enable grad operation on node: %w", err)
+			}
 		}
 	}
+
+	return nil
+}
+
+func (n *Node) Save(dir string, nodeIdx int) (err error) {
+	wl, ok := n.layer.(contract.WeightedLayer)
+	if !ok {
+		return nil
+	}
+
+	for i, w := range wl.Weights() {
+		path := buildWeightPath(dir, nodeIdx, i)
+
+		err = tensor.Save(*w.Value, path)
+		if err != nil {
+			return fmt.Errorf("save operation on node: %w", err)
+		}
+	}
+
+	return nil
+}
+
+func (n *Node) Load(dir string, nodeIdx int) (err error) {
+	wl, ok := n.layer.(contract.WeightedLayer)
+	if !ok {
+		return nil
+	}
+
+	for i, w := range wl.Weights() {
+		path := buildWeightPath(dir, nodeIdx, i)
+
+		*w.Value, err = tensor.Load(path, &tensor.Config{
+			Device:    w.Device,
+			GradTrack: w.Trainable,
+		})
+		if err != nil {
+			return fmt.Errorf("load operation on node: %w", err)
+		}
+	}
+
+	return nil
+}
+
+/* ----- helpers ----- */
+
+func buildWeightPath(dir string, nodeIdx int, weightIdx int) string {
+	return filepath.Join(dir, fmt.Sprintf("%d_%d.qeep", nodeIdx, weightIdx))
 }

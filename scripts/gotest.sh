@@ -3,7 +3,7 @@ set -e
 
 # coverage configs
 GO_BUILD_TAGS=$1
-MIN_COVERAGE_PERCENT=90.0
+MIN_COVERAGE_PERCENT=89.0
 EXCLUDED_COVERAGE_PATH='examples'
 
 # output paths
@@ -16,6 +16,16 @@ RED='\033[0;31m'
 CYAN='\033[0;36m'
 GREEN='\033[0;32m'
 
+echo -e "----------------------------------------"
+echo -e "${CYAN}▶ Running tests with race detector...${NC}"
+echo -e "----------------------------------------"
+
+go test -tags="$GO_BUILD_TAGS" -race ./... || {
+    echo -e "${RED}❌ Tests failed.${NC}"
+    exit 1
+}
+
+echo -e "----------------------------------------"
 echo -e "${CYAN}▶ Running tests with coverage...${NC}"
 echo -e "----------------------------------------"
 

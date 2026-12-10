@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 
 	"github.com/sahandsafizadeh/qeep/component/layers"
 	"github.com/sahandsafizadeh/qeep/component/losses"
@@ -21,15 +22,18 @@ const (
 )
 
 const (
+	dev = tensor.CPU
+)
+
+const (
 	batchSize = 32
 	epochs    = 500
-	dev       = tensor.CPU
 )
 
 func main() {
 	result, err := run()
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 
 	for m, r := range result {

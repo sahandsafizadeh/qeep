@@ -1,5 +1,8 @@
 # qeep
 
+[![CI](https://github.com/sahandsafizadeh/qeep/actions/workflows/qeep-going.yml/badge.svg?branch=main)](https://github.com/sahandsafizadeh/qeep/actions/workflows/qeep-going.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/sahandsafizadeh/qeep.svg)](https://pkg.go.dev/github.com/sahandsafizadeh/qeep)
+
 Welcome to **qeep** (pronounced /kēp/)! This project implements a **deep learning framework** in **_Go_**. It allows you to define neural networks in a declarative way while being able to control operations at the tensor level.
 
 ## Features
@@ -16,7 +19,7 @@ Welcome to **qeep** (pronounced /kēp/)! This project implements a **deep learni
 Navigate to your project directory and clone the qeep repository:
 
 ```bash
-git clone https://github.com/sahandsafizadeh/qeep
+git clone --branch v0.7.0 --depth 1 https://github.com/sahandsafizadeh/qeep
 ```
 
 Ensure that you have [Go](https://go.dev/dl/) installed. Then, link the local qeep package to your project using _Go modules_:

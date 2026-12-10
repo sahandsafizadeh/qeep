@@ -1,6 +1,6 @@
 # Contributing
 
-Issues and pull requests are welcome. For security problems, follow the [security policy](SECURITY.md) instead.
+Issues and pull requests are welcome. For security problems, follow the [security policy](https://github.com/sahandsafizadeh/qeep/security/policy) instead.
 
 ## Checks
 
